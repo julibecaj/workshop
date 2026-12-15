@@ -1,0 +1,134 @@
+@reference "../../globals.css";
+
+.contact-page {
+  padding-inline: min(var(--page-padding), 3rem);
+  padding-block: 2rem 3rem;
+  line-height: 1.24;
+
+  .contact-intro {
+    @apply mb-10 lg:mb-[4.1875rem];
+    font-size: clamp(1.25rem, 1.75vw, 1.5625rem);
+  }
+
+  .public-eyebrow {
+    font-size: 0.9375rem;
+  }
+
+  h1 {
+    @apply mt-5 mb-7 lg:mb-[3.25rem];
+    font-size: clamp(4.75rem, 11vw, 8.875rem);
+  }
+
+  .contact-columns {
+    @apply grid gap-10 md:gap-y-14;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contact-poster {
+    @apply self-start bg-blueprint-primary px-6 pt-6 text-blueprint-white md:mt-0.5 lg:px-8 lg:pt-0.5;
+  }
+
+  .contact-poster .public-display {
+    font-size: clamp(2.375rem, 4.75vw, 3.875rem);
+  }
+
+  .contact-poster span {
+    display: block;
+    margin-block-start: 0.24em;
+  }
+
+  .contact-poster .public-eyebrow {
+    @apply mt-8 mb-6 lg:mt-[3.9375rem] lg:mb-[3.125rem];
+    font-size: 1rem;
+  }
+
+  .contact-info {
+    @apply grid content-start gap-8 lg:gap-12;
+  }
+
+  .contact-info h2 {
+    font-size: clamp(2rem, 3vw, 2.375rem);
+  }
+
+  .contact-info p {
+    @apply mt-4 text-muted-foreground lg:mt-6;
+    font-size: 1.1875rem;
+    line-height: 1.68;
+  }
+
+  @media (width >= 48rem) {
+    .contact-columns {
+      grid-template-columns: minmax(0, 552fr) minmax(0, 680fr);
+      grid-template-rows: auto 1fr;
+      column-gap: 8.333%;
+    }
+
+    .contact-form {
+      grid-area: 1 / 2 / 3 / 3;
+    }
+  }
+
+  @media (width >= 64rem) {
+    padding-block: 2.5625rem 4.5rem;
+  }
+}
+
+.contact-form {
+  fieldset {
+    @apply grid min-w-0 gap-6;
+  }
+
+  label {
+    @apply mb-3.5 block font-bold;
+    font-size: 1rem;
+    line-height: 1.24;
+  }
+
+  input, textarea, select {
+    @apply min-h-[3.375rem] px-4 py-3.5;
+    font-size: 1.125rem;
+    line-height: 1.24;
+  }
+
+  textarea {
+    @apply min-h-[13.5rem];
+  }
+
+  .text-danger {
+    @apply mt-2;
+  }
+
+  .contact-note {
+    @apply my-6 lg:mb-10;
+    font-size: 1.0625rem;
+  }
+
+  .contact-note a {
+    @apply mt-3;
+  }
+
+  .public-action {
+    @apply min-h-14 w-full px-6 disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-muted-foreground;
+    font-size: 1.25rem;
+  }
+
+  [role="status"]:not(:empty) {
+    @apply mt-4;
+  }
+}
+
+body:not([data-thunder]) .contact-page {
+  h1 {
+    font-size: clamp(2.75rem, 7vw, 5.5rem);
+  }
+
+  .contact-poster .public-display {
+    font-size: clamp(1.5625rem, 3vw, 2.5rem);
+    line-height: 1.05;
+  }
+
+  .contact-info h2 {
+    font-size: 1.5rem;
+    line-height: 1.1;
+  }
+}

@@ -1,0 +1,49 @@
+@reference "../../app/globals.css";
+
+.legal-page {
+  @apply pt-8 pb-16 lg:pt-12 lg:pb-32;
+
+  h1 {
+    @apply mt-2 mb-3 font-bold;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    line-height: 1.2;
+  }
+
+  .legal-content {
+    @apply mt-10 grid gap-10 md:mt-16 lg:mt-[4.875rem];
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  nav {
+    @apply md:pt-2;
+  }
+
+  nav a {
+    @apply inline-flex min-h-11 items-center text-muted-foreground underline-offset-4 hover:text-link hover:underline md:min-h-13;
+  }
+
+  section + section {
+    @apply mt-8 border-t border-border pt-8 lg:mt-[3.125rem] lg:pt-10;
+  }
+
+  h2 {
+    @apply mb-4 scroll-mt-6 text-2xl font-bold lg:mb-5 lg:text-[1.75rem];
+    line-height: 1.24;
+  }
+
+  section:first-child h2 {
+    @apply text-heading-2 lg:mb-6;
+  }
+
+  section p {
+    @apply max-w-[34rem] text-body-lg text-muted-foreground;
+    line-height: 1.667;
+  }
+
+  @media (width >= 48rem) {
+    .legal-content {
+      grid-template-columns: 24% minmax(0, 55rem);
+      column-gap: 3.9%;
+    }
+  }
+}

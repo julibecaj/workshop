@@ -1,0 +1,370 @@
+@reference "../../../globals.css";
+
+.detail-page {
+  padding-inline: min(var(--page-padding), 3rem);
+  padding-block: 1.5rem 4rem;
+  overflow-wrap: anywhere;
+}
+
+.detail-crumb {
+  @apply mb-6 text-muted-foreground;
+  line-height: 1.25;
+}
+
+.detail-crumb a, .detail-byline a {
+  @apply underline-offset-4 hover:text-link hover:underline;
+}
+
+.detail-category {
+  @apply flex min-h-8 w-fit min-w-39 items-center px-3 text-blueprint-ink;
+  font-size: .875rem;
+}
+
+.detail-page h1 {
+  font-size: clamp(3.25rem, 20vw, 7rem);
+  margin-block: .875rem 2rem;
+  text-wrap: balance;
+}
+
+.detail-byline {
+  @apply mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 lg:mb-10;
+  line-height: 1.24;
+}
+
+.detail-byline a {
+  @apply text-xl font-bold lg:text-2xl;
+}
+
+.detail-byline p {
+  @apply text-sm text-muted-foreground;
+}
+
+.detail-grid {
+  @apply grid grid-cols-1 items-start gap-y-6;
+}
+
+.detail-poster {
+  @apply relative bg-blueprint-ink p-5 sm:p-8;
+  min-height: 18.75rem;
+  container-type: inline-size;
+}
+
+.detail-poster .public-eyebrow {
+  @apply mb-10 sm:text-base;
+}
+
+.detail-poster .public-display {
+  font-size: min(20cqi, 4rem);
+
+  & span:first-child, & span:nth-child(2) {
+    @apply text-blueprint-white;
+  }
+}
+
+.detail-poster .public-display span:nth-child(3) {
+  display: block;
+  margin-top: .25em;
+  font-size: 1.18em;
+}
+
+.detail-poster svg {
+  display: none;
+}
+
+.detail-sidebar {
+  display: contents;
+}
+
+.detail-registration {
+  @apply bg-surface px-4 py-6 sm:px-6;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+
+.detail-status {
+  @apply mb-6 w-fit min-w-48 bg-muted px-3 py-1 text-base;
+}
+
+.detail-status.is-open {
+  @apply bg-green-100 text-green-800;
+}
+
+.detail-time {
+  @apply mt-5;
+}
+
+.detail-location {
+  @apply my-4 border-y border-border py-3;
+}
+
+.detail-location p:first-child {
+  @apply text-xl font-bold lg:text-[1.4375rem];
+}
+
+.detail-location p + p {
+  @apply mt-2 text-muted-foreground;
+}
+
+.detail-price {
+  @apply mb-2 text-[1.6875rem] font-bold lg:text-3xl;
+}
+
+.detail-save, .detail-disabled, .detail-apply .public-action {
+  @apply flex min-h-14 w-full items-center rounded-control;
+  font-size: 1.125rem;
+}
+
+.detail-save, .detail-disabled {
+  @apply mt-5 justify-center gap-2 bg-background px-3 py-2;
+}
+
+.detail-save[aria-pressed="true"] {
+  @apply bg-badge-accent text-badge-accent-foreground;
+}
+
+.detail-save {
+  @apply cursor-pointer text-link hover:bg-surface-hover;
+}
+
+.detail-disabled {
+  @apply cursor-not-allowed text-muted-foreground;
+}
+
+.detail-apply {
+  @apply mt-6;
+  min-height: 7rem;
+}
+
+.detail-apply p {
+  @apply mt-3 text-base text-muted-foreground;
+}
+
+.detail-apply svg {
+  flex-shrink: 0;
+}
+
+.detail-info, .detail-organizer, .detail-notice {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+
+.detail-info, .detail-notice {
+  @apply mt-6;
+}
+
+.detail-info h2 {
+  @apply mb-6;
+  font-size: clamp(2.25rem, 5vw, 3.25rem);
+}
+
+.detail-info h2:not(:first-child) {
+  @apply mt-10;
+}
+
+.detail-info p {
+  @apply max-w-[60ch] text-muted-foreground;
+}
+
+.detail-info li {
+  @apply flex items-baseline gap-4 py-1;
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+
+.detail-info .public-eyebrow {
+  @apply w-6 shrink-0 text-base text-link;
+}
+
+.detail-notice {
+  @apply order-last bg-badge-accent p-5 text-badge-accent-foreground lg:p-8;
+}
+
+.detail-notice p {
+  @apply mt-6 max-w-[34ch];
+}
+
+.detail-notice a {
+  @apply mt-4;
+}
+
+.detail-organizer {
+  @apply mt-12 scroll-mt-6 border-t border-border pt-8;
+}
+
+.detail-organizer h2 {
+  @apply mb-8 text-[2.375rem] lg:text-[2.625rem];
+}
+
+.detail-initials {
+  @apply grid size-14 shrink-0 place-items-center text-xl font-bold text-blueprint-ink lg:size-20 lg:text-3xl;
+}
+
+.detail-related {
+  @apply mt-10;
+}
+
+.detail-related h2 {
+  @apply mb-8;
+  font-size: clamp(3rem, 6vw, 4.25rem);
+}
+
+.detail-related > div {
+  @apply grid gap-6 md:grid-cols-2 lg:grid-cols-3;
+}
+
+.detail-related a {
+  @apply flex min-h-56 flex-col justify-between gap-5 p-6 text-xl text-blueprint-ink lg:min-h-[15.625rem];
+}
+
+.detail-related .public-eyebrow {
+  font-size: 1rem;
+}
+
+.detail-related h3 {
+  @apply text-[2.625rem] xl:text-[3.25rem];
+}
+
+.detail-related p:last-child {
+  @apply flex items-center justify-between;
+}
+
+.detail-related a:hover p:last-child {
+  @apply underline underline-offset-4;
+}
+
+@media (width < 40rem) {
+  .detail-byline {
+    margin-bottom: 1rem;
+  }
+
+  .detail-page h1 {
+    margin-block: .625rem 1.75rem;
+  }
+
+  .detail-price {
+    margin-top: 1rem;
+  }
+}
+
+@media (width >= 40rem) {
+  .detail-poster {
+    aspect-ratio: 848 / 500;
+  }
+
+  .detail-poster svg {
+    display: block;
+    position: absolute;
+    top: 24%;
+    right: 6.6%;
+    width: 28.3%;
+  }
+
+  .detail-poster .public-display {
+    font-size: min(16cqi, 8rem);
+    max-width: 64%;
+  }
+
+  .detail-poster .public-display[data-long] {
+    font-size: 13.5cqi;
+  }
+
+  .detail-poster .public-display span {
+    display: block;
+    margin-top: .2em;
+  }
+
+  .detail-poster .public-display span:nth-child(3) {
+    font-size: .75em;
+    margin-top: .3em;
+  }
+}
+
+@media (width >= 56rem) {
+  .detail-page {
+    padding-block-start: 2rem;
+  }
+
+  .detail-crumb {
+    margin-bottom: 2.25rem;
+  }
+
+  .detail-page h1 {
+    margin-block: .375rem 2.6875rem;
+    font-size: min(9vw, 7rem);
+  }
+
+  .detail-grid {
+    grid-template-columns: minmax(0, 53fr) minmax(21rem, 28fr);
+    column-gap: min(3.33vw, 3rem);
+    row-gap: 3rem;
+  }
+
+  .detail-sidebar {
+    display: block;
+    grid-area: 1 / 2 / 3;
+  }
+
+  .detail-time, .detail-info, .detail-organizer, .detail-save, .detail-apply .public-action {
+    font-size: 1.25rem;
+  }
+
+  .detail-location {
+    @apply mt-6 pb-6;
+  }
+
+  .detail-info {
+    margin-top: 0;
+    line-height: 1.6;
+  }
+
+  .detail-info h2 {
+    margin-bottom: 2rem;
+  }
+
+  .detail-info li {
+    @apply min-h-17 gap-10 border-t border-border py-4;
+    font-size: 1.4375rem;
+  }
+
+  .detail-info .public-eyebrow {
+    font-size: 1.25rem;
+  }
+
+  .detail-registration {
+    min-height: 39.5rem;
+  }
+
+  .detail-notice {
+    @apply mt-22 text-lg leading-8;
+  }
+
+  .detail-notice a {
+    @apply mt-12;
+  }
+}
+
+@media (width >= 56rem) and (height >= 44rem) {
+  .detail-sidebar {
+    position: sticky;
+    top: 1rem;
+  }
+}
+
+@media (width < 56rem) and (height >= 32rem) {
+  .detail-apply-floating {
+    @apply fixed inset-x-0 bottom-0 z-10 border-t border-border bg-surface p-3;
+    padding-bottom: max(.75rem, env(safe-area-inset-bottom));
+  }
+
+  .detail-apply-floating p {
+    @apply mt-1 text-sm;
+  }
+
+  html:has(.detail-apply) {
+    scroll-padding-bottom: 10rem;
+  }
+
+  body:has(.detail-apply) .public-footer {
+    padding-bottom: 10rem;
+  }
+}
