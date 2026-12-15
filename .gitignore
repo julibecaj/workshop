@@ -12,6 +12,15 @@
 
 # testing
 /coverage
+/playwright-report/
+/test-results/
+/.phase-01b-review/
+/.phase-02-review/
+
+# Local visual review evidence. Keep the Markdown reports in Git.
+/docs/reports/PHASE-*-SCREENSHOTS.zip
+/docs/reports/PHASE-*-EVIDENCE.zip
+/docs/reports/phase-*/*.webp
 
 # next.js
 /.next/
@@ -25,15 +34,21 @@
 *.pem
 
 # debug
+/debug.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# Track only the root placeholder template.
 .env*
-.env.local
-.env*.local
+!/.env.example
+
+# Agent runtime
+/.github/modernize/.runtime/
+
+# Self-hosted font binaries provisioned from the licensee's own foundry download
+/src/assets/fonts/local/
 
 # vercel
 .vercel

@@ -1,7 +1,3 @@
 export default function SettingsPage() {
-  return (
-    <main>
-      <h1>Account Settings</h1>
-    </main>
-  );
+  return <h1>Account Settings</h1>;
 }

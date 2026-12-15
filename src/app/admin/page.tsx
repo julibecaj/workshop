@@ -1,7 +1,3 @@
 export default function AdminDashboardPage() {
-  return (
-    <main>
-      <h1>Admin Dashboard</h1>
-    </main>
-  );
+  return <h1>Admin Dashboard</h1>;
 }

@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "module": "node16",
+    "moduleResolution": "node16",
+    "noEmit": false,
+    "incremental": false,
+    "rootDir": "../..",
+    "outDir": "../../.next/test-fixtures"
+  },
+  "include": ["ui.tsx"]
+}
