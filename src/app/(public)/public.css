@@ -1,0 +1,949 @@
+@reference "../globals.css";
+
+.public-skip {
+  @apply sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-20 focus:bg-surface focus:px-4 focus:py-2 focus:text-link;
+}
+
+#main-content > h1:only-child {
+  max-inline-size: calc(var(--page-max) + 2 * var(--page-padding));
+  margin-inline: auto;
+  padding: 3rem var(--page-padding);
+}
+
+.public-display {
+  @apply font-display font-bold uppercase;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+
+.public-eyebrow {
+  @apply font-decorative font-normal uppercase;
+  font-size: 0.8125rem;
+  line-height: 1.1;
+}
+
+@media (width >= 64rem) {
+  .public-eyebrow {
+    font-size: 0.875rem;
+  }
+}
+
+.public-header {
+  @apply flex min-h-20 items-center justify-between gap-4 lg:grid lg:min-h-24 lg:grid-cols-[1fr_auto_minmax(max-content,1fr)];
+}
+
+.public-header, .public-footer-inner, .home-hero-inner, .home-category-strip .page-container,
+.home-discovery, .home-curiosity-inner, .home-steps, .explore-intro-inner, .explore-content {
+  padding-inline: min(var(--page-padding), 3rem);
+}
+
+.public-wordmark {
+  @apply justify-self-start font-bold;
+  font-size: 1.5rem;
+  line-height: 1.24;
+}
+
+.public-desktop-nav {
+  @apply hidden items-center gap-5 lg:flex xl:gap-14;
+  font-size: 1.125rem;
+  line-height: 1.24;
+}
+
+.public-desktop-account {
+  @apply justify-self-end xl:gap-8;
+}
+
+.public-desktop-account .public-action {
+  @apply justify-center;
+}
+
+.public-desktop-nav a:not(.public-action) {
+  @apply inline-flex min-h-10 items-center hover:text-link hover:underline;
+}
+
+.public-desktop-nav [aria-current="page"], .public-mobile-links [aria-current="page"] {
+  @apply text-link underline underline-offset-4;
+}
+
+.public-menu-button {
+  @apply min-h-12 px-3 lg:hidden;
+  line-height: 1.24;
+}
+
+.public-menu {
+  @apply fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-blueprint-ink pb-8 text-blueprint-white;
+  padding-inline: var(--page-padding);
+}
+
+.public-menu button {
+  @apply min-h-12 px-2;
+  line-height: 1.24;
+}
+
+.public-menu-top {
+  @apply flex min-h-20 items-center justify-between gap-4;
+}
+
+.public-menu .public-eyebrow {
+  margin-block-start: 3.1875rem;
+}
+
+.public-mobile-links {
+  @apply mt-6 flex flex-col;
+}
+
+.public-mobile-links a {
+  @apply flex items-center border-b border-blueprint-cool-gray/25 py-4 font-display font-bold uppercase;
+  min-block-size: clamp(4.25rem, 25vw, 6.125rem);
+  font-size: clamp(1.5rem, 7vw, var(--size-display-sm));
+  line-height: 1.05;
+}
+
+.public-mobile-links [aria-current="page"],
+.public-menu a:focus-visible,
+.public-menu button:focus-visible,
+.public-menu select:focus-visible,
+.home-curiosity a:focus-visible,
+.explore-intro a:focus-visible,
+.home-account-banner a:focus-visible,
+.workshop-save:focus-visible,
+.public-footer a:focus-visible {
+  outline-color: var(--blueprint-mid);
+}
+
+.public-mobile-links [aria-current="page"] {
+  color: var(--blueprint-lime);
+}
+
+.public-mobile-account {
+  @apply grid gap-3;
+  margin-block-start: clamp(2.5rem, 31vw, 7.5rem);
+}
+
+.public-mobile-account > a:not(.public-action), .public-menu-settings a {
+  @apply inline-flex min-h-11 items-center underline-offset-4 hover:underline;
+  line-height: 1.24;
+}
+
+.public-mobile-account > a:not(.public-action) {
+  font-size: 1.4375rem;
+}
+
+.public-menu-settings {
+  @apply mt-8 grid gap-3 sm:mt-12;
+}
+
+.public-menu-settings select {
+  @apply min-h-11;
+}
+
+.public-menu-settings nav {
+  @apply flex gap-4 text-blueprint-cool-gray;
+}
+
+.public-action {
+  @apply inline-flex min-h-12 items-center justify-between gap-3 rounded-control border border-action-border bg-action px-5 py-2 font-normal text-action-foreground hover:bg-action-hover active:bg-action-active;
+  font-size: 1.125rem;
+  line-height: 1.24;
+}
+
+.public-action-lime {
+  @apply border-blueprint-lime bg-blueprint-lime text-blueprint-ink hover:border-blueprint-pale hover:bg-blueprint-pale active:bg-blueprint-white;
+}
+
+.public-text-link {
+  @apply inline-flex min-h-11 items-center gap-3 text-link underline-offset-4 hover:underline;
+  line-height: 1.24;
+}
+
+.public-footer {
+  @apply bg-blueprint-ink py-[1.375rem] text-blueprint-white md:py-8;
+}
+
+.public-footer-inner {
+  @apply grid gap-2 md:grid-cols-2 md:gap-6;
+}
+
+.public-footer-tagline {
+  @apply mt-4 hidden text-blueprint-cool-gray md:block;
+  font-size: 1.0625rem;
+  line-height: 1.24;
+}
+
+.public-footer .public-wordmark {
+  font-size: 1.625rem;
+}
+
+.public-footer nav {
+  @apply flex flex-wrap gap-x-4;
+  line-height: 1.24;
+}
+
+.public-footer nav a {
+  @apply inline-flex min-h-11 items-center hover:underline;
+}
+
+.public-footer nav[aria-label="Legal"] {
+  @apply text-blueprint-cool-gray;
+  font-size: 0.875rem;
+}
+
+@media (width >= 64rem) {
+  .public-wordmark, .public-footer .public-wordmark {
+    font-size: 1.875rem;
+  }
+
+  .public-footer nav, #main-content:has(> .explore-intro) + .public-footer nav[aria-label="Legal"] {
+    font-size: 1.125rem;
+  }
+
+  .public-footer nav[aria-label="Legal"] {
+    font-size: 1rem;
+  }
+
+  #main-content:has(> .explore-intro) + .public-footer {
+    padding-block: 1.4375rem;
+  }
+
+  #main-content:has(> .explore-intro) + .public-footer .public-footer-inner {
+    align-items: center;
+  }
+
+  #main-content:has(> .explore-intro) + .public-footer .public-footer-tagline {
+    display: none;
+  }
+
+  #main-content:has(> .explore-intro) + .public-footer .public-wordmark {
+    font-size: 1.5625rem;
+  }
+
+  #main-content:has(> .explore-intro) + .public-footer .public-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1rem;
+  }
+}
+
+.home-hero-inner {
+  @apply grid gap-10 pt-7 pb-8 lg:gap-0 lg:py-0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.home-hero {
+  overflow-x: clip;
+}
+
+.home-hero-copy {
+  @apply lg:pt-[1.375rem] lg:pb-8 lg:pe-8;
+  container-type: inline-size;
+}
+
+.home-title {
+  @apply mt-2 lg:mt-3;
+  font-size: min(var(--size-display-xl), 18.5cqi);
+  line-height: 1;
+}
+
+@media (width < 48rem) {
+  .home-hero-inner {
+    row-gap: clamp(3rem, 15.7vw, 5rem);
+  }
+
+  .home-title span + span {
+    margin-block-start: clamp(1rem, 8vw, 2.125rem);
+  }
+}
+
+.home-title span, .workshop-poster-title span {
+  display: block;
+}
+
+.home-description {
+  @apply mt-14 max-w-[19rem] text-muted-foreground md:mt-8 md:max-w-sm lg:mt-[4.5rem] lg:max-w-none lg:text-foreground;
+  font-size: 1.3125rem;
+  line-height: 1.24;
+}
+
+@media (width >= 64rem) {
+  .home-description {
+    font-size: 1.25rem;
+  }
+
+  .home-description + p {
+    margin-block-start: 0.6875rem;
+    font-size: 1.125rem;
+    line-height: 1.24;
+  }
+}
+
+.home-art {
+  @apply relative grid aspect-[358/252] place-items-center overflow-hidden bg-blueprint-primary text-blueprint-white md:aspect-[2/1] lg:aspect-auto;
+  background-image: linear-gradient(to right, rgb(255 255 255 / 10%) 1px, transparent 1px), linear-gradient(to bottom, rgb(255 255 255 / 10%) 1px, transparent 1px);
+  background-size: 2.5rem 2.5rem;
+}
+
+@media (width >= 64rem) {
+  .home-hero-inner {
+    grid-template-columns: minmax(0, 48.8%) minmax(0, 1fr);
+  }
+
+  .home-art {
+    min-block-size: clamp(33rem, 44.445vw, 40rem);
+    overflow: visible;
+  }
+
+  .home-art::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 100%;
+    inline-size: max(3rem, (100vw - var(--page-max)) / 2);
+    background: inherit;
+  }
+
+  .home-title span + span {
+    margin-block-start: clamp(0.75rem, 2vw, 1.875rem);
+  }
+}
+
+.home-art-caption {
+  @apply absolute bottom-7 left-5 lg:bottom-auto lg:top-10 lg:left-10;
+  font-size: 0.9375rem;
+}
+
+.home-art-note {
+  @apply absolute bottom-12 left-10 hidden items-center gap-8 lg:flex xl:gap-12;
+}
+
+.home-art-note div {
+  @apply grid gap-3 bg-blueprint-white p-5 text-blueprint-ink;
+}
+
+.home-art-note .public-eyebrow {
+  font-size: 0.9375rem;
+}
+
+.home-art-note strong {
+  @apply uppercase;
+  font-size: clamp(1.25rem, 2vw, 1.6875rem);
+  line-height: 1.24;
+}
+
+.home-mark-desktop {
+  @apply hidden h-auto w-2/3 -translate-y-10 lg:block;
+}
+
+.home-mark-mobile {
+  @apply mb-8 h-auto w-2/3 lg:hidden;
+}
+
+.home-category-strip {
+  @apply hidden bg-blueprint-ink py-3 font-decorative font-normal uppercase text-blueprint-white lg:block;
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+
+.home-discovery, .home-steps {
+  @apply pb-12 md:pb-16;
+}
+
+.home-search {
+  @apply grid gap-5 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_14rem_auto] lg:items-end lg:gap-4 lg:bg-surface lg:p-4;
+}
+
+.home-search label, .explore-search-label, .explore-filter-fields .discovery-facet-label {
+  @apply font-bold;
+  font-size: 0.9375rem;
+  line-height: 1.24;
+}
+
+.home-search label {
+  @apply grid min-w-0 gap-2;
+}
+
+.home-search .home-search-location {
+  @apply hidden lg:grid;
+}
+
+.public-field {
+  @apply min-h-13 w-full rounded-control border border-control-border bg-surface px-4 py-3 font-normal text-foreground placeholder:text-muted-foreground;
+  font-size: 1rem;
+  line-height: 1.24;
+}
+
+.home-search .public-field, .explore-search-field, .explore-filter-fields .discovery-facet-value {
+  font-size: 1.0625rem;
+}
+
+@media (width >= 64rem) {
+  .home-search label > span {
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+  }
+
+  .home-search-location > span {
+    font-weight: 400;
+  }
+
+  .home-search .public-action, .home-account-banner .public-action {
+    font-size: 1.1875rem;
+  }
+
+  .home-search select.public-field {
+    font-size: 1.25rem;
+  }
+
+  .home-search input.public-field, .explore-search-submit {
+    font-size: 1.3125rem;
+  }
+
+  .explore-search-field {
+    font-size: 1.375rem;
+  }
+}
+
+.home-featured {
+  @apply mt-10 lg:mt-12;
+}
+
+.home-featured-heading {
+  @apply mb-8 flex items-end justify-between gap-4;
+}
+
+.home-featured-heading h2 {
+  text-wrap: balance;
+}
+
+.home-view-desktop {
+  @apply hidden shrink-0 md:inline-flex;
+  font-size: 1.125rem;
+}
+
+.home-view-mobile {
+  @apply mt-5 md:hidden;
+  font-size: 1.1875rem;
+}
+
+.workshop-grid {
+  @apply grid gap-6 md:grid-cols-2 lg:grid-cols-3;
+}
+
+.home-workshop-grid > :not(:first-child) {
+  @apply hidden lg:flex;
+}
+
+.home-workshop-grid > :nth-child(2) {
+  @apply md:flex;
+}
+
+.workshop-card {
+  @apply relative flex min-w-0 flex-col overflow-hidden rounded-panel border border-border bg-surface;
+}
+
+.workshop-card-foot a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.workshop-poster {
+  @apply relative flex aspect-[358/218] flex-col gap-[1.3125rem] p-5 pt-[1.125rem] text-blueprint-ink lg:aspect-[432/290] lg:gap-[2.3125rem] lg:p-6 lg:pt-[1.4375rem];
+  container-type: inline-size;
+}
+
+.workshop-poster > .public-eyebrow {
+  @apply pe-12;
+}
+
+.workshop-poster-title {
+  @apply font-display font-bold leading-none tracking-tight;
+  font-size: min(calc(var(--size-display-sm) * 1.15), 11cqi);
+  overflow-wrap: anywhere;
+}
+
+.workshop-save {
+  z-index: 1;
+  @apply absolute end-3 top-3 flex size-11 items-center justify-center rounded-control bg-blueprint-ink text-blueprint-white hover:text-blueprint-lime;
+}
+
+.workshop-save[aria-pressed="true"] {
+  @apply text-blueprint-lime;
+}
+
+.workshop-card-info {
+  @apply grid flex-1 grid-rows-[auto_auto_auto_1fr] gap-2 px-5 pt-4 pb-3 lg:px-6 lg:pt-5;
+  font-size: 1.0625rem;
+  line-height: 1.24;
+}
+
+.workshop-card-info h3 {
+  @apply text-[1.5rem] font-bold lg:text-[1.625rem];
+  text-wrap: balance;
+}
+
+@media (width >= 64rem) {
+  .workshop-card-info time {
+    @apply font-decorative font-normal uppercase;
+    font-size: 1rem;
+    line-height: 1.1;
+  }
+
+  .workshop-card-foot .font-bold {
+    font-size: 1.1875rem;
+  }
+}
+
+.workshop-status {
+  @apply ms-2 inline-flex rounded-label bg-muted px-2 py-1 text-caption;
+}
+
+.workshop-card-foot {
+  @apply flex flex-wrap items-center justify-between gap-x-3 self-end;
+  font-size: 1.125rem;
+}
+
+.home-featured > .text-caption, .explore-results-footer .text-caption {
+  font-size: 0.875rem;
+  line-height: 1.24;
+}
+
+.home-curiosity {
+  @apply bg-blueprint-ink py-9 text-blueprint-white lg:py-12;
+}
+
+.home-curiosity-inner {
+  @apply grid items-center gap-6 lg:grid-cols-[1.2fr_1fr] lg:gap-12;
+  font-size: 1.125rem;
+  line-height: 1.24;
+}
+
+.home-curiosity-lead {
+  @apply mb-4 hidden font-bold lg:block;
+  font-size: 1.5625rem;
+}
+
+@media (width >= 64rem) {
+  .home-curiosity .public-eyebrow {
+    font-size: 1.0625rem;
+  }
+}
+
+.home-steps {
+  @apply pt-9;
+}
+
+.home-steps ol {
+  @apply mt-8 grid gap-5 md:grid-cols-3 md:gap-8;
+}
+
+.home-steps li {
+  @apply flex items-baseline gap-2 md:grid md:gap-3;
+  font-size: 1.0625rem;
+  line-height: 1.24;
+}
+
+.home-steps h3 {
+  @apply text-[1.375rem] md:font-bold lg:text-[1.6875rem];
+}
+
+.home-steps li h3 + p {
+  @apply md:mt-4;
+}
+
+.home-step-number {
+  @apply text-[1.375rem] md:font-decorative md:text-[1.5rem] md:font-normal md:leading-[1.1] md:text-link;
+}
+
+.home-account-banner {
+  @apply mt-10 md:flex md:items-center md:justify-between md:gap-6 md:bg-blueprint-primary md:p-6 md:text-blueprint-white;
+  font-size: 1.125rem;
+  line-height: 1.24;
+}
+
+.home-account-banner .public-action {
+  @apply flex md:inline-flex md:shrink-0 md:border-blueprint-white md:bg-blueprint-white md:text-blueprint-primary md:hover:bg-blueprint-pale;
+}
+
+.explore-intro {
+  @apply bg-blueprint-primary text-blueprint-white;
+}
+
+.explore-intro-inner {
+  @apply box-border flex min-h-[15.375rem] items-start justify-between gap-8 pt-7 pb-7 lg:min-h-[18.75rem] lg:pt-[2.3125rem] lg:pb-8;
+  max-inline-size: calc(var(--page-max) + 2 * min(var(--page-padding), 3rem));
+}
+
+.explore-intro-inner > div {
+  @apply min-w-0 flex-1;
+  container-type: inline-size;
+}
+
+.explore-intro h1 {
+  @apply mt-4 lg:mb-6;
+  font-size: min(var(--size-display-xl), 17.5cqi);
+}
+
+@media (width >= 48rem) {
+  .explore-intro h1 {
+    font-size: min(var(--size-display-xl), 11.25cqi);
+  }
+}
+
+.explore-intro h1 + p {
+  font-size: 1.375rem;
+  line-height: 1.24;
+}
+
+@media (width >= 64rem) {
+  .explore-intro .public-eyebrow {
+    font-size: 0.9375rem;
+  }
+}
+
+.explore-intro h1 span {
+  @apply block md:inline;
+}
+
+.explore-intro-mark {
+  @apply me-8 mt-2 hidden h-auto w-[19%] shrink-0 lg:block;
+}
+
+.explore-content {
+  @apply pt-8 pb-12 lg:pt-9;
+}
+
+.explore-search {
+  @apply grid gap-3 lg:items-end lg:gap-6;
+}
+
+@media (width >= 64rem) {
+  .explore-search {
+    grid-template-columns: minmax(0, 1fr) clamp(12rem, 24%, 19.5rem);
+  }
+}
+
+.explore-search-label {
+  @apply grid min-w-0 gap-[0.5625rem];
+}
+
+.explore-search-label span {
+  @apply lg:sr-only;
+}
+
+.explore-search-submit {
+  @apply hidden lg:inline-flex lg:min-h-16 lg:justify-center;
+}
+
+.explore-search-field {
+  @apply min-h-[3.375rem] lg:min-h-16;
+}
+
+.explore-facets {
+  @apply mt-5 hidden max-w-[71rem] gap-3 lg:grid;
+  grid-template-columns: 1.21fr 1.16fr 0.88fr 1fr 1fr;
+}
+
+.discovery-facet {
+  @apply relative min-w-0;
+}
+
+.discovery-facet summary {
+  @apply flex cursor-pointer list-none items-center justify-between gap-2;
+}
+
+.discovery-facet summary::-webkit-details-marker {
+  display: none;
+}
+
+.explore-facets summary {
+  @apply h-full px-2 py-1 xl:px-3;
+  font-size: clamp(0.875rem, 1.3vw, 1.0625rem);
+}
+
+.explore-facets .discovery-facet-value {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.discovery-facet[open] .discovery-facet-chevron {
+  rotate: 180deg;
+}
+
+.discovery-facet-chevron, .explore-filter-trigger-icon {
+  @apply shrink-0;
+}
+
+.discovery-facet fieldset {
+  @apply mt-1 max-h-64 overflow-auto rounded-panel border border-border bg-surface p-3 lg:absolute lg:z-10 lg:w-max lg:min-w-full;
+}
+
+.discovery-facet fieldset label {
+  @apply flex min-h-11 cursor-pointer items-center gap-2;
+}
+
+.discovery-facet [type="checkbox"] {
+  @apply size-4 accent-action;
+}
+
+.explore-results-bar {
+  @apply mt-[2.375rem] mb-[2.125rem] grid grid-cols-2 items-center gap-3 lg:mt-6 lg:mb-5 lg:flex lg:justify-between;
+}
+
+.explore-results-bar p {
+  @apply col-span-full row-start-2 mt-5 text-link lg:mt-0 lg:font-bold lg:text-foreground;
+  font-size: 1.3125rem;
+  line-height: 1.24;
+}
+
+@media (width < 64rem) {
+  .explore-results-bar p {
+    @apply font-decorative font-normal;
+    font-size: 1.0625rem;
+    line-height: 1.1;
+  }
+}
+
+.explore-filters-trigger {
+  @apply flex items-center justify-between gap-2 text-start lg:hidden;
+}
+
+.explore-sort {
+  @apply relative min-w-0 lg:min-w-48;
+}
+
+.explore-sort-select {
+  @apply appearance-none pe-9 lg:min-h-11 lg:py-2 forced-colors:appearance-auto forced-colors:pe-4;
+}
+
+.explore-filters-trigger, .explore-sort-select {
+  @apply max-lg:min-h-[3.375rem];
+  font-size: 1.125rem;
+}
+
+@media (width < 28rem) {
+  .explore-sort-select {
+    padding-inline: 0.5rem 2rem;
+  }
+}
+
+@media (width < 23rem) {
+  .explore-results-bar {
+    grid-template-columns: minmax(0, 1fr) minmax(9.75rem, 1fr);
+  }
+
+  .explore-sort-select, .explore-filters-trigger {
+    font-size: 1rem;
+  }
+}
+
+.explore-sort-icon {
+  @apply pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 forced-colors:hidden;
+}
+
+.explore-active-filters {
+  @apply mb-6 flex flex-wrap items-center gap-2;
+}
+
+.explore-active-filters button {
+  @apply min-h-11 rounded-full border border-control-border bg-surface px-3 py-2 hover:bg-surface-hover;
+}
+
+.explore-filter-sheet {
+  @apply fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-background px-4 pt-8 pb-8 text-foreground md:start-auto md:max-w-md md:px-8;
+}
+
+.explore-filter-sheet[open] {
+  @apply grid content-start gap-8;
+}
+
+.explore-filter-sheet::backdrop, .public-menu::backdrop {
+  background: rgb(11 13 20 / 65%);
+}
+
+.explore-filter-heading {
+  @apply grid gap-6;
+}
+
+.explore-filter-heading button, .explore-filter-actions button:last-child {
+  @apply px-3;
+}
+
+.explore-filter-heading button {
+  @apply justify-self-end;
+}
+
+.explore-filter-fields {
+  @apply grid gap-[2.375rem];
+}
+
+.explore-filter-fields .discovery-facet summary {
+  @apply grid grid-cols-[minmax(0,1fr)] gap-2 rounded-none border-0 bg-transparent p-0;
+}
+
+.explore-filter-fields .discovery-facet-value {
+  @apply flex min-h-13 w-full items-center rounded-control border border-control-border bg-surface py-2 ps-4 pe-10;
+}
+
+.explore-filter-fields .discovery-facet-chevron {
+  @apply pointer-events-none absolute end-4 top-12;
+}
+
+.explore-filter-fields fieldset {
+  @apply static w-auto;
+}
+
+.explore-filter-actions {
+  @apply mt-11 grid gap-4;
+}
+
+.explore-filter-actions .public-action {
+  @apply min-h-13;
+}
+
+.explore-filter-actions .public-text-link {
+  @apply justify-self-center;
+  font-size: 1.125rem;
+}
+
+.explore-empty {
+  @apply grid justify-items-start gap-4 rounded-panel border border-border bg-surface p-6 md:p-10;
+}
+
+.explore-results-footer {
+  @apply mt-8 flex flex-col items-start gap-4 md:grid md:grid-cols-3 md:items-center;
+}
+
+.explore-results-footer a {
+  @apply text-center;
+  font-size: 1.125rem;
+}
+
+@media (width >= 64rem) {
+  .explore-results-footer a {
+    font-size: 1.25rem;
+  }
+}
+
+/* The refined frames use the condensed Bold LC cut with zero tracking.
+   Keep the narrower type sizes above for builds without that face. */
+body[data-thunder] {
+  /* Match Bold LC's zero advance while the wider fallback is visible. */
+  .public-display, .workshop-poster-title, .public-mobile-links a {
+    font-size-adjust: ch-width 0.394;
+    letter-spacing: normal;
+    line-height: 0.92;
+  }
+
+  .home-title {
+    font-size: min(6.25rem, 30cqi);
+    margin-block-start: 0.625rem;
+  }
+
+  .home-title span + span {
+    margin-block-start: 0.08em;
+  }
+
+  .home-description {
+    margin-block-start: 2.1875rem;
+  }
+
+  @media (width < 48rem) {
+    .home-hero-inner {
+      row-gap: 2.9375rem;
+    }
+  }
+
+  .explore-intro h1 {
+    font-size: min(4.5rem, 25cqi);
+    margin-block-start: 1.375rem;
+  }
+
+  .explore-intro h1 span {
+    margin-block-start: 0.625rem;
+  }
+
+  .public-mobile-links a {
+    font-size: min(3rem, 13vw);
+    overflow-wrap: anywhere;
+  }
+
+  .explore-filter-heading h2 {
+    font-size: 2.75rem;
+  }
+
+  .workshop-poster-title {
+    font-size: min(4rem, 20.5cqi);
+  }
+
+  .workshop-poster-title span + span {
+    margin-block-start: 0.14em;
+  }
+
+  .home-featured-heading h2 {
+    font-size: 3.25rem;
+    line-height: 1.04;
+  }
+
+  .home-curiosity h2 {
+    font-size: 3.5625rem;
+    margin-block-start: 1.875rem;
+  }
+
+  .home-steps h2 {
+    font-size: 2.625rem;
+  }
+
+  @media (width >= 48rem) {
+    .home-title {
+      font-size: min(9.625rem, 26cqi);
+      margin-block-start: 1.5625rem;
+    }
+
+    .home-title span + span {
+      margin-block-start: 0;
+    }
+
+    .home-description {
+      margin-block-start: 2.9375rem;
+    }
+
+    .explore-intro h1 {
+      font-size: min(8.25rem, 15.75cqi);
+      margin-block: 1.25rem 2.5625rem;
+    }
+
+    .home-featured-heading h2 {
+      font-size: 3.875rem;
+      line-height: 0.92;
+    }
+
+    .home-curiosity h2 {
+      font-size: 6rem;
+      margin-block-start: 0.625rem;
+    }
+
+    .home-steps h2 {
+      font-size: 3.5rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .workshop-poster-title {
+      font-size: min(4.5rem, 20.5cqi);
+    }
+
+    .workshop-poster-title span + span {
+      margin-block-start: 0.11em;
+    }
+
+    .home-art-note p {
+      font-size: 1.625rem;
+      line-height: 1.31;
+    }
+
+    .home-account-banner .public-display {
+      font-size: 2.5rem;
+      margin-block-end: 1.3125rem;
+    }
+  }
+}
