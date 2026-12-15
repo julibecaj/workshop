@@ -1,0 +1,6 @@
+# Keep the selected model and managed session permissions. Use more reasoning
+# by default for WORKSHOP design reconciliation and implementation.
+model_reasoning_effort = "high"
+
+[agents]
+max_concurrent_threads_per_session = 3

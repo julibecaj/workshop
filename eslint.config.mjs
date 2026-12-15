@@ -6,6 +6,12 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
 
+  // This Node hook is CommonJS. Keep every other lint rule active.
+  {
+    files: [".codex/hooks/review-gate.cjs"],
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
+
   globalIgnores([
     ".next/**",
     "out/**",

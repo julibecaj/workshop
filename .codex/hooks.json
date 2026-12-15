@@ -1,0 +1,17 @@
+{
+  "description": "WORKSHOP advisory review safeguard; never changes files or approves operations.",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const {execFileSync}=require('node:child_process');const {join}=require('node:path');const root=execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();require(join(root,'.codex/hooks/review-gate.cjs'))\"",
+            "timeout": 8,
+            "statusMessage": "Checking WORKSHOP staged files"
+          }
+        ]
+      }
+    ]
+  }
+}
