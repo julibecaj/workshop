@@ -1,0 +1,107 @@
+@reference "../globals.css";
+
+.auth-main {
+  min-inline-size: 0;
+}
+
+.auth-brand {
+  @apply flex flex-col bg-blueprint-primary text-blueprint-white;
+  min-block-size: 9.625rem;
+  padding: 1.875rem var(--page-padding) 1.25rem;
+}
+
+.auth-slogan {
+  font-size: min(4rem, 17vw);
+}
+
+.auth-accent {
+  @apply text-blueprint-lime;
+  margin-block-start: 1.875rem;
+}
+
+.auth-introduction, .auth-checks, .auth-signoff {
+  display: none;
+}
+
+@media (width >= 64rem) {
+  .auth-mobile-header {
+    display: none;
+  }
+
+  /* A modal opened before resize must remain visible until dismissed. */
+  .auth-mobile-header:has(dialog[open]) {
+    display: block;
+    position: absolute;
+  }
+
+  .auth-mobile-header .public-header > :not(dialog) {
+    display: none;
+  }
+
+  .auth-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    min-block-size: 100dvh;
+  }
+
+  .auth-brand {
+    padding: 2.625rem min(3.3334vw, 3rem) 5.25rem;
+    background-image: linear-gradient(to right, rgb(255 255 255 / 4%) 2px, transparent 2px),
+      linear-gradient(to bottom, rgb(255 255 255 / 4%) 2px, transparent 2px);
+    background-position: -1px -1px;
+    background-size: 2.5rem 2.5rem;
+  }
+
+  .auth-brand .public-wordmark {
+    display: inline-block;
+    outline-color: var(--blueprint-white);
+  }
+
+  .auth-slogan {
+    order: 1;
+    margin-block-start: 0.75rem;
+    font-size: min(9.375rem, 10.42vw);
+  }
+
+  .auth-slogan span {
+    display: block;
+    margin-block-start: 0.09333em;
+  }
+
+  .auth-accent {
+    margin-block-start: 7.1875rem;
+    font-size: 1rem;
+    color: inherit;
+  }
+
+  .auth-introduction, .auth-checks, .auth-signoff {
+    display: block;
+    order: 1;
+  }
+
+  .auth-introduction {
+    margin-block-start: 3.5625rem;
+    font-size: clamp(1.125rem, 1.5vw, 1.3125rem);
+    line-height: 1.43;
+  }
+
+  .auth-checks {
+    @apply text-blueprint-lime;
+    inline-size: min(27rem, 80%);
+    margin: 3.0625rem 0 3rem min(3.3334vw, 3rem);
+  }
+
+  .auth-signoff {
+    margin-block-start: auto;
+    font-size: 1.125rem;
+  }
+}
+
+body:not([data-thunder]) .auth-slogan {
+  font-size: min(3rem, 11.5vw);
+  line-height: 1;
+
+  @media (width >= 64rem) {
+    font-size: min(6rem, 6.5vw);
+  }
+}

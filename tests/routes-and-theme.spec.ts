@@ -8,10 +8,10 @@ const routes = [
   ["/terms", "Terms of service"],
   ["/workshops", "Find your thing."],
   ["/workshops/creative-coding-lab", "Creative coding lab"],
-  ["/forgot-password", "Forgot Password"],
-  ["/login", "Login"],
-  ["/register", "Register"],
-  ["/reset-password", "Reset Password"],
+  ["/forgot-password", "Forgot your password?"],
+  ["/login", "Welcome back."],
+  ["/register", "Join WORKSHOP."],
+  ["/reset-password", "A fresh start."],
   ["/profile", "My Profile"],
   ["/saved", "Saved Workshops"],
   ["/settings", "Account Settings"],
@@ -29,7 +29,13 @@ for (const [path, title] of routes) {
     expect(response?.status()).toBe(200);
     const main = page.getByRole("main");
     await expect(main).toHaveCount(1);
-    await expect(main.getByRole("heading", { level: 1 })).toHaveText(title);
+    const heading = main.getByRole("heading", { level: 1 });
+    await expect(heading).toHaveCount(1);
+    if (path === "/forgot-password") {
+      await expect(heading.locator("span:visible")).toHaveText(title);
+    } else {
+      await expect(heading).toHaveText(title);
+    }
   });
 }
 
@@ -103,7 +109,7 @@ test("keyboard navigation exposes skip link, theme control and visible focus", a
 });
 
 test("responsive grid and typography match breakpoint edges and content cap", async ({ page }) => {
-  await page.goto("/login");
+  await page.goto("/profile");
   const main = page.getByRole("main");
   const heading = main.getByRole("heading", { level: 1 });
   const cases = [
