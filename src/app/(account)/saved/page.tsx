@@ -1,3 +1,8 @@
-export default function SavedWorkshopsPage() {
-  return <h1>Saved Workshops</h1>;
+import type { Metadata } from "next";
+import { Saved } from "@/features/member/saved";
+
+export const metadata: Metadata = { title: "Saved workshops" };
+
+export default function SavedPage() {
+  return <Saved />;
 }

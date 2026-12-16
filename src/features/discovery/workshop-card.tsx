@@ -5,7 +5,7 @@ import { PreviewSave } from "./preview-save";
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
 
-export function WorkshopCard({ workshop }: { workshop: Workshop }) {
+export function WorkshopCard({ workshop, memberStatus }: { workshop: Workshop; memberStatus?: string }) {
   const category = categories[workshop.category];
   const titleId = `workshop-${workshop.slug}`;
   const displayStatus = workshop.availability === "open"
@@ -19,14 +19,22 @@ export function WorkshopCard({ workshop }: { workshop: Workshop }) {
         <p className="workshop-poster-title" aria-hidden="true">
           <span>{workshop.poster[0]}</span><span>{workshop.poster[1]}</span>
         </p>
-        <PreviewSave title={workshop.title} />
+        {!memberStatus && <PreviewSave slug={workshop.slug} title={workshop.title} />}
       </div>
       <div className="workshop-card-info">
         <h3 id={titleId}>{workshop.title}</h3>
-        <p className="text-muted-foreground">{organizers[workshop.organizer]} · {locations[workshop.location]}{workshop.format === "hybrid" ? ` · ${formats.hybrid}` : ""}</p>
-        <p><time dateTime={workshop.date}>{dateFormat.format(new Date(workshop.date))}</time>{displayStatus && <span className="workshop-status">{displayStatus}</span>}</p>
+        {memberStatus ? <>
+          <p className="text-muted-foreground">
+            <time dateTime={workshop.date}>{dateFormat.format(new Date(workshop.date))}</time>
+            {" · "}{locations[workshop.location]} · {formatPrice(workshop.price)}
+          </p>
+          <p className="member-availability">{memberStatus}</p>
+        </> : <>
+          <p className="text-muted-foreground">{organizers[workshop.organizer]} · {locations[workshop.location]}{workshop.format === "hybrid" ? ` · ${formats.hybrid}` : ""}</p>
+          <p><time dateTime={workshop.date}>{dateFormat.format(new Date(workshop.date))}</time>{displayStatus && <span className="workshop-status">{displayStatus}</span>}</p>
+        </>}
         <div className="workshop-card-foot">
-          <span className="font-bold">{formatPrice(workshop.price)}</span>
+          {!memberStatus && <span className="font-bold">{formatPrice(workshop.price)}</span>}
           <Link href={`/workshops/${workshop.slug}`} className="public-text-link" aria-label={`View workshop: ${workshop.title}`}>
             View workshop <ArrowUpRight aria-hidden="true" size={18} />
           </Link>

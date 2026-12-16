@@ -3,6 +3,8 @@ import { brandFontClassName as cabinet } from "@/assets/fonts/brand-fonts.local"
 import { brandFontClassName as offbit } from "@/assets/fonts/offbit.local";
 import { brandFontClassName as thunder } from "@/assets/fonts/thunder.local";
 import { ThemeProvider } from "@/components/providers/theme-provider";
+import { SavedPreviewProvider } from "@/features/discovery/saved-preview";
+import { MemberPreviewProvider } from "@/features/member/member-preview";
 import "./globals.css";
 
 const brandFontClassName = [cabinet, thunder, offbit].filter(Boolean).join(" ");
@@ -24,7 +26,11 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={brandFontClassName || undefined} data-thunder={thunder ? "" : undefined}>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <SavedPreviewProvider>
+            <MemberPreviewProvider>{children}</MemberPreviewProvider>
+          </SavedPreviewProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

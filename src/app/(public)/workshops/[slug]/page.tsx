@@ -72,7 +72,7 @@ function RegistrationPanel({ workshop }: { workshop: (typeof workshops)[number] 
       {href ? <ApplyLink href={href} /> : (
         <button className="detail-disabled" type="button" disabled>Apply unavailable</button>
       )}
-      <PreviewSave key={workshop.slug} title={workshop.title} showLabel />
+      <PreviewSave slug={workshop.slug} title={workshop.title} showLabel />
     </section>
   );
 }

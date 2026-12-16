@@ -1,0 +1,86 @@
+@reference "../../app/globals.css";
+
+.member-settings {
+  @apply mt-[3.625rem] mb-12 grid items-start gap-x-[4.76%] lg:mb-24 lg:grid-cols-[20.83%_1fr];
+
+  > nav {
+    @apply hidden bg-blueprint-ink p-6 text-xl text-blueprint-white lg:grid lg:min-h-[26.25rem] lg:content-start lg:gap-5;
+    a { @apply flex min-h-12 items-center hover:underline focus-visible:outline-blueprint-lime; }
+    a:first-child { @apply text-blueprint-lime; }
+  }
+  &:has(:target) > nav a:first-child { color: inherit; }
+  &:has(#personal:target) a[href="#personal"], &:has(#interests:target) a[href="#interests"],
+  &:has(#account:target) a[href="#account"], &:has(#appearance:target) a[href="#appearance"],
+  &:has(#privacy:target) a[href="#privacy"] { color: var(--blueprint-lime); }
+
+  fieldset { @apply min-w-0; }
+  h2 { font-size: 2.1875rem; }
+  section { @apply scroll-mt-6; }
+  label { @apply mb-3 block text-[.9375rem] font-bold lg:mb-3.5 lg:text-base; }
+  input:not([type=file]), select {
+    @apply min-h-[3.375rem] w-full rounded-control border border-control-border bg-surface px-4 text-[1.0625rem] text-foreground aria-invalid:border-danger lg:min-h-14 lg:text-lg;
+  }
+  button:not(.auth-toggle, .settings-interests button, dialog button) {
+    @apply min-h-13 justify-start px-5 text-lg font-normal lg:min-h-14 lg:px-6 lg:text-xl;
+    line-height: 1.24;
+  }
+  .avatar-choice {
+    @apply relative mb-0 inline-flex min-h-9 cursor-pointer items-center text-base font-normal text-link hover:underline focus-within:outline-2 focus-within:outline-offset-2;
+    input { @apply absolute inset-0 w-full cursor-pointer opacity-0; }
+  }
+  .settings-personal, .settings-account {
+    @apply grid min-w-0 gap-6 md:grid-cols-2 lg:gap-8;
+    > div { min-width: 0; }
+  }
+  .settings-personal { @apply mt-8 lg:mt-10; }
+  #interests { @apply mt-16 lg:mt-12; }
+  .settings-interests button {
+    @apply hover:underline hover:underline-offset-4;
+    &[aria-pressed="false"] { @apply border border-control-border text-foreground; }
+  }
+  #account { @apply mt-14 lg:mt-6; }
+  #account h2 { @apply mb-9 lg:mb-10; }
+  .settings-account {
+    @apply gap-12 md:grid-cols-[minmax(0,2fr)_minmax(13rem,1fr)] md:gap-8;
+    > div > button { width: 100%; }
+  }
+  #appearance { @apply mt-12; }
+  .settings-themes {
+    @apply mt-8 flex gap-3 md:gap-6;
+    button { @apply min-w-0 max-w-60 flex-1; }
+    button[aria-pressed="true"] { @apply border-link bg-badge-accent text-link; }
+    span { @apply hidden xl:inline; }
+  }
+  #privacy { @apply mt-14; }
+  #privacy > h2 + p { @apply mt-8 text-[1.0625rem] leading-7 lg:text-xl lg:leading-[1.5]; }
+  .settings-actions { @apply mt-12 grid gap-6 md:flex md:flex-wrap lg:mt-14; }
+  .settings-actions button:not(:last-child) { @apply md:min-w-52 xl:min-w-[17rem]; }
+  .settings-danger {
+    @apply border-danger text-danger;
+    background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+  }
+  .settings-disclosure { @apply mt-8 text-muted-foreground lg:text-[1.0625rem]; }
+  .settings-save {
+    @apply mt-12 grid gap-2 md:flex md:gap-4 lg:mt-14;
+    button[type="submit"] { @apply md:min-w-60; }
+  }
+  [role="status"]:not(:empty) { @apply mt-4 text-foreground; }
+  [role="alert"], .auth-error { @apply mt-2 text-danger; }
+  .settings-dialog {
+    @apply m-auto w-[min(30rem,92vw)] rounded-dialog bg-surface p-6 text-foreground backdrop:bg-black/60;
+    p { @apply my-4; }
+    form { @apply grid gap-4; }
+    .auth-password { @apply pe-16; }
+    .auth-toggle { @apply absolute inset-y-1 end-1 w-14 text-link hover:underline; }
+    .auth-hint { @apply my-2 text-muted-foreground; }
+  }
+  @media (width < 48rem) {
+    .settings-interests button[aria-pressed="false"] { @apply min-w-0 px-3; }
+    .settings-themes button:not(.auth-toggle), .settings-save button:last-child {
+      @apply justify-center px-1;
+    }
+  }
+  @media (width >= 64rem) {
+    h2 { font-size: 2.375rem; }
+  }
+}

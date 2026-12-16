@@ -14,7 +14,7 @@ const navigation = [
 
 const mobileNavigation = [navigation[0], { href: "/saved", label: "Saved workshops" }, ...navigation.slice(1)];
 
-function NavigationLinks({ path, onNavigate, mobile = false }: { path: string; onNavigate?: () => void; mobile?: boolean }) {
+export function NavigationLinks({ path, onNavigate, mobile = false }: { path: string; onNavigate?: () => void; mobile?: boolean }) {
   return (mobile ? mobileNavigation : navigation).map(({ href, label }) => (
     <Link key={href} href={href} onNavigate={onNavigate}
       aria-current={path === href || path.startsWith(href + "/") ? "page" : undefined}>

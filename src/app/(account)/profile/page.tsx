@@ -1,3 +1,8 @@
+import type { Metadata } from "next";
+import { Profile } from "@/features/member/profile";
+
+export const metadata: Metadata = { title: "Profile" };
+
 export default function ProfilePage() {
-  return <h1>My Profile</h1>;
+  return <Profile />;
 }

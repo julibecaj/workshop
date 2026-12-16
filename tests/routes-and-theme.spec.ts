@@ -12,9 +12,9 @@ const routes = [
   ["/login", "Welcome back."],
   ["/register", "Join WORKSHOP."],
   ["/reset-password", "A fresh start."],
-  ["/profile", "My Profile"],
-  ["/saved", "Saved Workshops"],
-  ["/settings", "Account Settings"],
+  ["/profile", "Hello, Jamie."],
+  ["/saved", "Saved for later."],
+  ["/settings", "Make it yours."],
   ["/admin", "Admin Dashboard"],
   ["/admin/organizers", "Manage Organizers"],
   ["/admin/users", "Manage Users"],
@@ -109,7 +109,7 @@ test("keyboard navigation exposes skip link, theme control and visible focus", a
 });
 
 test("responsive grid and typography match breakpoint edges and content cap", async ({ page }) => {
-  await page.goto("/profile");
+  await page.goto("/admin");
   const main = page.getByRole("main");
   const heading = main.getByRole("heading", { level: 1 });
   const cases = [

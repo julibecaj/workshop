@@ -89,7 +89,8 @@ test("a missing workshop returns 404 and offers a route back to Explore", async 
 });
 
 test("save and report previews stay local and the report dialog restores focus", async ({ page }) => {
-  await page.goto(coding);
+  // Use an initially unsaved workshop outside the member preview's sample shortlist.
+  await page.goto("/workshops/learning-through-making");
   const save = page.getByRole("button", { name: "Save workshop (preview only)" });
   await save.click();
   await expect(save).toHaveAttribute("aria-pressed", "true");
