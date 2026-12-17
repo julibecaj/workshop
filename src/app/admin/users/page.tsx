@@ -1,3 +1,8 @@
+import type { Metadata } from "next";
+import { Users } from "@/features/admin/users";
+
+export const metadata: Metadata = { title: "Users" };
+
 export default function AdminUsersPage() {
-  return <h1>Manage Users</h1>;
+  return <Users />;
 }

@@ -1,0 +1,54 @@
+@reference "../../app/globals.css";
+
+.admin-form.admin-editor {
+  margin-top: 1.9375rem;
+  fieldset { @apply min-w-0; }
+  section { @apply mt-10 min-w-0; }
+  section:first-of-type { @apply mt-[2.875rem]; }
+  h2.admin-display {
+    @apply mb-8 md:mb-10;
+    font-size: clamp(2rem, 4vw, 2.375rem);
+    line-height: .92;
+  }
+
+  .editor-field { @apply min-w-0; }
+  .editor-field input:read-only { @apply bg-muted text-muted-foreground; }
+  .editor-field textarea { @apply py-4; }
+  .editor-field input:is([type="date"], [type="time"]) { @apply px-2; }
+  section > .editor-field + .editor-grid, section > .editor-grid + .editor-field,
+  details > :not(summary) { @apply mt-7; }
+  .editor-grid { @apply grid min-w-0 gap-x-6 gap-y-7 md:grid-cols-2; }
+  .editor-registration { @apply md:grid-cols-[2fr_1fr]; }
+  .editor-date {
+    @apply grid min-w-0 items-end gap-3;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  }
+  .editor-date:has([aria-invalid="true"]) { align-items: start; }
+  details { @apply min-w-0; }
+  summary, .editor-options > button {
+    @apply min-h-11 cursor-pointer py-3 text-link hover:underline;
+    line-height: 1.25;
+  }
+  section > details, .editor-options { @apply mt-2; }
+  .editor-options { @apply flex flex-wrap items-start justify-between gap-x-4; }
+  .editor-options details[open] { flex: 1 1 19rem; }
+  .editor-bar {
+    @apply flex flex-wrap items-center justify-between gap-3;
+    > div { @apply flex flex-wrap gap-3 md:gap-6; }
+    .admin-btn { @apply min-h-13 lg:min-w-[12.5rem]; }
+  }
+  .editor-bar:last-child { @apply mt-10; }
+  label.editor-feature {
+    @apply mt-5 flex min-h-11 cursor-pointer items-center gap-3 text-base;
+    input[type="checkbox"] { @apply size-5 min-h-0 accent-action; }
+  }
+  @media (width < 40rem) {
+    .editor-bar > div { width: 100%; }
+    .editor-bar .admin-btn { flex: 1 1 8rem; justify-content: center; }
+  }
+}
+
+.editor-preview {
+  overflow-wrap: anywhere;
+  img { @apply mt-4 max-h-96 w-full object-contain; }
+}

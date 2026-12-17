@@ -1,0 +1,27 @@
+@reference "../../app/globals.css";
+
+.people-select {
+  @apply flex min-h-11 cursor-pointer items-center gap-3 font-bold;
+  input { @apply size-4 shrink-0 accent-action; }
+  .admin-image, img { @apply size-9 shrink-0 object-contain; }
+}
+
+.admin-panel.people-panel {
+  @apply mt-12 min-h-0 border-l-8 bg-surface px-5 pt-5 pb-8 md:mt-20 md:min-h-[19.5rem] md:px-6;
+  line-height: 1.43;
+
+  .admin-display { @apply mb-8 text-[2.375rem]; }
+  h3 { @apply mb-3 text-[1.3125rem] font-bold; }
+  p { @apply text-[1.1875rem] text-muted-foreground; }
+  > p { @apply text-[1.3125rem]; }
+  .admin-btn.secondary { @apply mt-8 w-full max-w-80; }
+}
+
+.organizer-editor {
+  @apply grid min-w-0 gap-6;
+
+  > fieldset { @apply grid min-w-0 gap-4; }
+  > fieldset > legend { @apply mb-4 text-xl font-bold; }
+  > fieldset + fieldset { @apply border-l-4 border-blueprint-violet ps-4; }
+  [role="alert"] { @apply text-danger; }
+}

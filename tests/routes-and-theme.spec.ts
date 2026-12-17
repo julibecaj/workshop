@@ -15,12 +15,12 @@ const routes = [
   ["/profile", "Hello, Jamie."],
   ["/saved", "Saved for later."],
   ["/settings", "Make it yours."],
-  ["/admin", "Admin Dashboard"],
-  ["/admin/organizers", "Manage Organizers"],
-  ["/admin/users", "Manage Users"],
-  ["/admin/workshops", "Manage Workshops"],
-  ["/admin/workshops/new", "Create Workshop"],
-  ["/admin/workshops/example-id/edit", "Edit Workshop"],
+  ["/admin", "Make good things happen."],
+  ["/admin/organizers", "Organizers"],
+  ["/admin/users", "Users"],
+  ["/admin/workshops", "Workshops"],
+  ["/admin/workshops/new", "New workshop"],
+  ["/admin/workshops/example-id/edit", "Edit workshop"],
 ] as const;
 
 for (const [path, title] of routes) {
@@ -109,7 +109,11 @@ test("keyboard navigation exposes skip link, theme control and visible focus", a
 });
 
 test("responsive grid and typography match breakpoint edges and content cap", async ({ page }) => {
-  await page.goto("/admin");
+  // The administration area now has its own layout. Exercise the original grid utilities in isolation.
+  await page.goto("/");
+  const styles = await page.locator('link[rel="stylesheet"]').evaluateAll(nodes => nodes.map(n => n.outerHTML).join(""));
+  await page.setContent(`<!doctype html><html><head>${styles}</head><body><div class="page-container">
+    <main class="page-grid"><h1>Grid</h1></main></div></body></html>`);
   const main = page.getByRole("main");
   const heading = main.getByRole("heading", { level: 1 });
   const cases = [

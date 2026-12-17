@@ -1,0 +1,72 @@
+import { expect, test } from "@playwright/test";
+
+test("organizer creation validates links, previews a logo locally and keeps internal fields separate", async ({ page }) => {
+  await page.goto("/admin/organizers");
+  const logo = await page.screenshot({ clip: { x: 0, y: 0, width: 32, height: 32 } });
+  await page.getByRole("button", { name: "Add organizer" }).click();
+  const editor = page.getByRole("dialog", { name: "Add organizer" });
+  const create = editor.getByRole("button", { name: "Create organizer" });
+  await create.click();
+  await expect(editor.getByLabel("Organizer name")).toBeFocused();
+  await editor.getByLabel("Organizer name").fill("Sample Workshop Circle");
+  await editor.getByLabel("Website").fill("http://circle.example");
+  await create.click();
+  await expect(editor.getByText(/public HTTPS website/)).toBeVisible();
+  await editor.getByLabel("Website").fill("https://circle.example");
+  await editor.getByLabel("Editorial notes").fill("Sample internal memo");
+  await editor.locator('input[type="file"]').setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: logo });
+  await expect(editor.getByRole("button", { name: /Remove logo/i })).toBeVisible();
+  await create.click();
+  await expect(editor).toBeHidden();
+  await page.getByRole("searchbox").fill("circle.example");
+  const row = page.getByRole("row").filter({ hasText: "Sample Workshop Circle" });
+  await expect(row).toContainText("circle.example");
+  await expect(row).not.toContainText("Sample internal memo");
+  await row.getByRole("button", { name: /Edit/ }).click();
+  await expect(page.getByLabel("Editorial notes")).toHaveValue("Sample internal memo");
+  await page.getByLabel("Organizer name").fill("Updated Sample");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("row").filter({ hasText: "Updated Sample" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Updated Sample")).toHaveCount(0);
+});
+
+test("organizer details show linked workshops, and status changes require confirmation", async ({ page }) => {
+  await page.goto("/admin/organizers");
+  await page.getByRole("searchbox").fill("Cursor Circle");
+  await page.getByRole("button", { name: "View selected organizer" }).click();
+  const editor = page.getByRole("dialog", { name: "Edit organizer" });
+  await expect(editor.getByRole("link", { name: /Creative coding lab/ })).toHaveAttribute("href", /\/admin\/workshops\/.*\/edit/);
+  const deactivate = editor.getByRole("button", { name: "Deactivate organizer" });
+  await deactivate.click();
+  await page.keyboard.press("Escape");
+  await expect(deactivate).toBeFocused();
+  await deactivate.click();
+  await page.getByRole("button", { name: "Confirm", exact: true }).click();
+  await expect(editor.getByRole("button", { name: "Reactivate organizer" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("combobox", { name: "Status", exact: true }).selectOption("Inactive");
+  await expect(page.getByRole("row").filter({ hasText: "Cursor Circle" })).toContainText("Inactive");
+});
+
+test("member filters and simulated moderation never change administrator roles", async ({ page }) => {
+  await page.goto("/admin/users");
+  await page.getByRole("combobox", { name: "Status", exact: true }).selectOption("Suspended");
+  await expect(page.getByRole("button", { name: "View Sam Kim" })).toBeVisible();
+  await page.getByRole("button", { name: "View selected member" }).click();
+  await page.getByRole("button", { name: "Reactivate member" }).click();
+  await page.getByRole("button", { name: "Confirm", exact: true }).click();
+  await expect(page.getByRole("button", { name: "View Sam Kim" })).toHaveCount(0);
+  await page.getByRole("combobox", { name: "Status", exact: true }).selectOption("Active");
+  await page.getByRole("searchbox").fill("sam-kim@example.com");
+  await page.getByRole("button", { name: "View Sam Kim" }).click();
+  await page.getByRole("button", { name: "Suspend member" }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Suspend member" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await page.getByRole("searchbox").fill("Pat Rivera");
+  await page.getByRole("button", { name: "View Pat Rivera" }).click();
+  const account = page.getByRole("dialog", { name: "Account information" });
+  await expect(account).toContainText("read-only");
+  await expect(account.getByRole("button", { name: /suspend|reactivate/i })).toHaveCount(0);
+});
