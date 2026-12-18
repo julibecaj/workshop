@@ -2,9 +2,10 @@
 
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { useHydrated } from "@/components/ui/use-hydrated";
 import { Button } from "@/components/ui/button";
-import { Input, Label, Textarea } from "@/components/ui/field";
+import { Input, isValidEmail, Label, Textarea } from "@/components/ui/field";
 
 const topics = {
   general: "General question",
@@ -23,9 +24,9 @@ function validate(form: HTMLFormElement) {
   if (!read("name")) errors.name = "Enter your name.";
   else if (read("name").length > 100) errors.name = "Use 100 characters or fewer.";
   const email = form.querySelector<HTMLInputElement>("#contact-email");
-  if (!email?.validity.valid || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(read("email"))) {
+  if (!email?.validity.valid || !isValidEmail(read("email"))) {
     errors.email = "Enter a valid email address.";
-  } else if (read("email").length > 254) errors.email = "Use 254 characters or fewer.";
+  }
   if (!Object.hasOwn(topics, read("topic"))) errors.topic = "Choose a topic.";
   if (!read("subject")) errors.subject = "Enter a subject.";
   else if (read("subject").length > 150) errors.subject = "Use 150 characters or fewer.";
@@ -35,11 +36,9 @@ function validate(form: HTMLFormElement) {
   return errors;
 }
 
-const subscribe = () => () => {};
-
 export function ContactForm() {
   // Keep native submission disabled until the local preview handler is attached.
-  const ready = useSyncExternalStore(subscribe, () => true, () => false);
+  const ready = useHydrated();
   const [errors, setErrors] = useState<Errors>({});
   const [state, setState] = useState<"idle" | "checking" | "complete">("idle");
   const checking = state === "checking";
@@ -78,11 +77,12 @@ export function ContactForm() {
   }
 
   return (
-    <form className="contact-form" aria-label="Contact WORKSHOP" aria-describedby="contact-note" noValidate onSubmit={submit}
+    <form className="contact-form" method="dialog" aria-label="Contact WORKSHOP" aria-describedby="contact-note" noValidate onSubmit={submit}
       onChange={(event) => {
         setState("idle");
         if (Object.keys(errors).length) setErrors(validate(event.currentTarget));
       }}>
+      <p className="sr-only" role="alert">{Object.values(errors)[0]}</p>
       <fieldset disabled={!ready || checking}>
         <legend className="sr-only">All fields are required</legend>
         <div>
@@ -115,7 +115,7 @@ export function ContactForm() {
       </fieldset>
       <p id="contact-note" className="contact-note text-muted-foreground">
         Preview only. Nothing you enter will be sent or saved.
-        <Link href="/privacy" className="block w-fit text-link underline underline-offset-4">Read our privacy policy.</Link>
+        <Link href="/privacy" className="block min-h-6 w-fit text-link underline underline-offset-4">Read our privacy policy.</Link>
       </p>
       <Button type="submit" disabled={!ready} loading={checking} className="public-action">
         {checking ? "Checking message…" : "Send message"}

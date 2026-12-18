@@ -89,7 +89,7 @@ test("avatar rejects invalid, oversized and corrupt files, previews locally, rem
   await page.goto("/settings");
   const chooser = page.getByLabel("Choose avatar");
   await expect(chooser).toBeEnabled();
-  const png = await page.locator("h1").screenshot();
+  const png = await page.screenshot({ clip: { x: 0, y: 0, width: 128, height: 128 } });
   for (const buffer of [Buffer.from("<svg/>"), Buffer.alloc(2 * 1024 * 1024 + 1), png.subarray(0, 12)]) {
     await chooser.setInputFiles({ name: "sample.png", mimeType: "image/png", buffer });
     await expect(page.getByText(/Choose a JPEG/)).toBeVisible();
@@ -106,6 +106,9 @@ test("avatar rejects invalid, oversized and corrupt files, previews locally, rem
   await button(page, "Cancel").click();
   await expect(preview).toHaveAttribute("src", /^blob:/);
   await memberNav(page).getByText("Profile").click();
+  // Settings also has an avatar. Wait for the destination before testing reload.
+  await expect(page).toHaveURL("/profile");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Hello, Jamie.");
   await expect(page.locator("main .member-avatar img")).toHaveAttribute("src", /^blob:/);
   await page.reload();
   await expect(page.locator("main .member-avatar")).toHaveText("JD");

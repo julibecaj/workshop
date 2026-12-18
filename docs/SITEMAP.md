@@ -2,7 +2,7 @@
 
 - Version: 1.0
 - Status: Approved
-- Total application routes: 20
+- Current frontend scope includes 22 primary interfaces and one supporting MFA walkthrough.
 
 ## Public routes
 
@@ -43,6 +43,9 @@
 | `/admin/workshops/[id]/edit` | Edit a workshop | Administrator role and MFA required |
 | `/admin/organizers` | Manage organizers | Administrator role and MFA required |
 | `/admin/users` | Manage users | Administrator role and MFA required |
+| `/admin/messages` | Review contact messages | Administrator role and MFA required |
+| `/admin/reports` | Review workshop reports | Administrator role and MFA required |
+| `/admin/mfa` | Supporting MFA walkthrough | Simulated setup, challenge and recovery |
 
 ## Access requirements
 
@@ -60,13 +63,11 @@ authorization are not currently implemented.
 - Next.js App Router route groups do not affect public URLs.
 - Workshop details use dynamic slugs.
 - Administrative editing uses dynamic IDs.
-- Supporting authentication routes such as `/auth/callback`, `/auth/confirm`, and
-  `/admin/mfa` will be implemented later and are not part of this sitemap.
+- Supporting authentication routes such as `/auth/callback` and `/auth/confirm`
+  are deferred. Members and administrators will use the same login interface.
 
 ## Current implementation status
 
-- All current application pages are placeholders.
-- Authentication and authorization are not implemented.
-- Database integration is not implemented.
-- Supabase integration is not implemented.
-- Production visual designs are not implemented.
+- Public, authentication, account and administration interfaces use fictional
+  data and simulated workflows. The MFA sample grants no privileges.
+- Real authentication, authorization and database integrations are deferred.

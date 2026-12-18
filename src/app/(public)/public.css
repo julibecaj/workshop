@@ -106,7 +106,6 @@
 .home-curiosity a:focus-visible,
 .explore-intro a:focus-visible,
 .home-account-banner a:focus-visible,
-.workshop-save:focus-visible,
 .public-footer a:focus-visible {
   outline-color: var(--blueprint-mid);
 }
@@ -348,7 +347,7 @@
 }
 
 .home-search {
-  @apply grid gap-5 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_14rem_auto] lg:items-end lg:gap-4 lg:bg-surface lg:p-4;
+  @apply grid gap-5 max-md:pt-2 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_14rem_auto] lg:items-end lg:gap-4 lg:bg-surface lg:p-4;
 }
 
 .home-search label, .explore-search-label, .explore-filter-fields .discovery-facet-label {
@@ -403,7 +402,7 @@
 }
 
 .home-featured {
-  @apply mt-10 lg:mt-12;
+  @apply mt-12;
 }
 
 .home-featured-heading {
@@ -464,6 +463,7 @@
 .workshop-save {
   z-index: 1;
   @apply absolute end-3 top-3 flex size-11 items-center justify-center rounded-control bg-blueprint-ink text-blueprint-white hover:text-blueprint-lime;
+  &:focus-visible { outline-color: var(--blueprint-ink); }
 }
 
 .workshop-save[aria-pressed="true"] {

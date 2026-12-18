@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { useSaved } from "@/features/discovery/saved-preview";
 import { WorkshopCard } from "@/features/discovery/workshop-card";
@@ -21,7 +21,7 @@ export function SavedCards({ slugs, remove }: { slugs: readonly string[]; remove
             {item ? (
               <WorkshopCard workshop={item} memberStatus={registration(item, details[item.slug]).status} />
             ) : <p className="bg-surface p-6">Workshop unavailable</p>}
-            {remove && <button onClick={() => remove(slug, index)}
+            {remove && <button data-remove-saved onClick={() => remove(slug, index)}
               aria-label={`Remove from saved: ${item?.title ?? "Unavailable workshop"}`}>Remove from saved</button>}
           </li>
         );
@@ -35,17 +35,24 @@ export function Saved() {
   const [sort, setSort] = useState("recent");
   const [message, setMessage] = useState("");
   const collection = useRef<HTMLDivElement>(null);
+  const emptyAction = useRef<HTMLAnchorElement>(null);
+  const removedIndex = useRef<number | null>(null);
   const ordered = sort === "recent" ? slugs : [...slugs].sort((a, b) =>
     (bySlug.get(a)?.date ?? "9999").localeCompare(bySlug.get(b)?.date ?? "9999"));
 
+  useLayoutEffect(() => {
+    const index = removedIndex.current;
+    if (index === null) return;
+    removedIndex.current = null;
+    const buttons = collection.current?.querySelectorAll<HTMLButtonElement>("button[data-remove-saved]");
+    if (buttons?.length) buttons[Math.min(index, buttons.length - 1)].focus();
+    else emptyAction.current?.focus();
+  }, [slugs]);
+
   function remove(slug: string, index: number) {
+    removedIndex.current = index;
     toggle(slug);
     setMessage((bySlug.get(slug)?.title ?? "Workshop") + " removed from saved.");
-    requestAnimationFrame(() => {
-      const buttons = collection.current?.querySelectorAll<HTMLButtonElement>("li button");
-      if (buttons?.length) buttons[Math.min(index, buttons.length - 1)].focus();
-      else collection.current?.querySelector<HTMLAnchorElement>("a")?.focus();
-    });
   }
 
   return (
@@ -80,7 +87,7 @@ export function Saved() {
           <div>
             <h2 className="public-display">Nothing saved. Yet.</h2>
             <p>When a workshop catches your eye, save it.<br />You’ll find it here whenever you’re ready.</p>
-            <Link className="public-action" href="/workshops">Find your first workshop <ArrowUpRight aria-hidden="true" /></Link>
+            <Link ref={emptyAction} className="public-action" href="/workshops">Find your first workshop <ArrowUpRight aria-hidden="true" /></Link>
             <p>Saving keeps an idea close. Registration happens directly with the workshop organizer.</p>
           </div>
         </section>

@@ -3,6 +3,7 @@ import { brandFontClassName as cabinet } from "@/assets/fonts/brand-fonts.local"
 import { brandFontClassName as offbit } from "@/assets/fonts/offbit.local";
 import { brandFontClassName as thunder } from "@/assets/fonts/thunder.local";
 import { ThemeProvider } from "@/components/providers/theme-provider";
+import { AdminMemory } from "@/features/admin/drafts";
 import { SavedPreviewProvider } from "@/features/discovery/saved-preview";
 import { MemberPreviewProvider } from "@/features/member/member-preview";
 import "./globals.css";
@@ -28,7 +29,9 @@ export default function RootLayout({
       <body className={brandFontClassName || undefined} data-thunder={thunder ? "" : undefined}>
         <ThemeProvider>
           <SavedPreviewProvider>
-            <MemberPreviewProvider>{children}</MemberPreviewProvider>
+            <MemberPreviewProvider>
+              <AdminMemory>{children}</AdminMemory>
+            </MemberPreviewProvider>
           </SavedPreviewProvider>
         </ThemeProvider>
       </body>

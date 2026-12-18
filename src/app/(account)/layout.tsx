@@ -8,7 +8,7 @@ import "./member.css";
 export default function AccountLayout({ children }: { children: ReactNode }) {
   return (
     <div className="member">
-      <a href="#main-content" className="public-skip">Skip to content</a>
+      <a href="#main-content" tabIndex={0} className="public-skip">Skip to content</a>
       <MemberHeader />
       <Container>
         <main id="main-content" tabIndex={-1}>{children}</main>

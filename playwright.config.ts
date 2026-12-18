@@ -8,12 +8,11 @@ export default defineConfig({
   workers: 2,
   use: {
     baseURL,
-    browserName: "chromium",
     channel: process.env.WORKSHOP_BROWSER_CHANNEL || undefined,
     trace: "retain-on-failure",
   },
   webServer: {
-    command: `npm run start -- --hostname 127.0.0.1 --port ${port}`,
+    command: `node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port ${port}`,
     url: baseURL,
   },
 });

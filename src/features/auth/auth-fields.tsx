@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Input, Label } from "@/components/ui/field";
+import { Input, isValidEmail, Label } from "@/components/ui/field";
 
 export type AuthKind = "login" | "register" | "forgot" | "reset";
 export type FieldErrors = Partial<Record<"fullName" | "email" | "password" | "confirmation" | "terms", string>>;
@@ -13,7 +13,7 @@ export function validate(form: HTMLFormElement, kind: AuthKind) {
   if (kind !== "reset") {
     const email = input("email");
     if (!email.value.trim()) errors.email = "Enter your email address.";
-    else if (!email.validity.valid || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
+    else if (!email.validity.valid || !isValidEmail(email.value)) {
       errors.email = "Enter a valid email address.";
     }
   }
@@ -36,7 +36,7 @@ export function validate(form: HTMLFormElement, kind: AuthKind) {
 }
 
 type FieldProps = {
-  id: Exclude<keyof FieldErrors, "terms">;
+  id: Exclude<keyof FieldErrors, "terms"> | "current";
   label: string;
   placeholder: string;
   autoComplete: string;
@@ -45,7 +45,7 @@ type FieldProps = {
 
 export function AuthField({ id, label, placeholder, autoComplete, error }: FieldProps) {
   const [visible, setVisible] = useState(false);
-  const password = id === "password" || id === "confirmation";
+  const password = id === "current" || id === "password" || id === "confirmation";
   const requirements = id === "password" && autoComplete === "new-password";
   const description = [requirements && "password-help", error && id + "-error"].filter(Boolean).join(" ");
   return (
@@ -60,7 +60,7 @@ export function AuthField({ id, label, placeholder, autoComplete, error }: Field
           spellCheck={password ? false : undefined}
           placeholder={placeholder}
           required
-          maxLength={id === "email" ? 254 : undefined}
+          maxLength={id === "email" ? 254 : id === "fullName" ? 100 : undefined}
           aria-invalid={Boolean(error)}
           aria-describedby={description || undefined}
           className={password ? "auth-password" : ""}

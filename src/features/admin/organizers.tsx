@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useId, useState, type FormEvent } from "react";
-import { Input, Textarea } from "@/components/ui/field";
-import { ImagePicker, LocalImage } from "./images";
+import { Input, Textarea, isValidEmail } from "@/components/ui/field";
+import { ImagePicker, PreviewImage } from "./images";
 import { isHttps, slugify, type Organizer } from "./model";
 import { PeopleList } from "./people-list";
 import { useAdmin } from "./preview";
@@ -36,15 +36,25 @@ export function OrganizerEditor({ organizer, onClose, onSaved }: EditorProps) {
     const name = read("name");
     const website = read("website");
     const social = read("social");
+    function invalidEmail(field: string) {
+      return read(field) && (!isValidEmail(read(field)) || !(form.elements.namedItem(field) as HTMLInputElement).validity.valid);
+    }
     const invalid = !name ? "name" :
       website && !isHttps(website) ? "website" :
-      social && !social.split(/\r?\n/).every(line => isHttps(line.trim())) ? "social" : "";
+      invalidEmail("email") ? "email" :
+      social && !social.split(/\r?\n/).every(line => isHttps(line.trim())) ? "social" :
+      invalidEmail("internalEmail") ? "internalEmail" : "";
     if (invalid) {
       setError(invalid);
       (form.elements.namedItem(invalid) as HTMLElement).focus();
       return;
     }
     setError("");
+    const rejected = form.querySelector<HTMLInputElement>('.admin-picker [aria-invalid="true"]');
+    if (rejected) {
+      rejected.focus();
+      return;
+    }
     const duplicate = organizers.find(item => item.id !== current?.id &&
       (slugify(name) === slugify(item.name) || (website && host(website) === host(item.website))));
     const item: Organizer = {
@@ -75,7 +85,7 @@ export function OrganizerEditor({ organizer, onClose, onSaved }: EditorProps) {
   return (
     <Modal title={organizer ? "Edit organizer" : "Add organizer"} onClose={onClose}>
       <p className="mb-5 text-muted-foreground">Use fictional details only. Nothing will be published or uploaded.</p>
-      <form className="admin-form organizer-editor" autoComplete="off" method="dialog" onSubmit={submit}>
+      <form className="admin-form organizer-editor" autoComplete="off" method="dialog" noValidate onSubmit={submit}>
         <fieldset>
           <legend>Public details</legend>
           <label>Organizer name
@@ -94,8 +104,11 @@ export function OrganizerEditor({ organizer, onClose, onSaved }: EditorProps) {
           </label>
           {error === "website" && <p id={errorId} role="alert">Enter a public HTTPS website without credentials.</p>}
           <label>Public email
-            <Input name="email" type="email" defaultValue={organizer?.email} maxLength={254} />
+            <Input name="email" type="email" defaultValue={organizer?.email} maxLength={254}
+              aria-invalid={error === "email"} aria-describedby={error === "email" ? errorId : undefined}
+              onChange={() => setError("")} />
           </label>
+          {error === "email" && <p id={errorId} role="alert">Enter a valid public email address.</p>}
           <label>Social links
             <Textarea name="social" placeholder="One HTTPS link per line" defaultValue={organizer?.social}
               aria-invalid={error === "social"} aria-describedby={error === "social" ? errorId : undefined}
@@ -109,7 +122,12 @@ export function OrganizerEditor({ organizer, onClose, onSaved }: EditorProps) {
           <legend>Internal details</legend>
           <p>Excluded from public listings. Use sample information only.</p>
           <label>Contact person<Input name="contact" defaultValue={organizer?.internal.name} maxLength={100} /></label>
-          <label>Internal email<Input name="internalEmail" type="email" defaultValue={organizer?.internal.email} maxLength={254} /></label>
+          <label>Internal email
+            <Input name="internalEmail" type="email" defaultValue={organizer?.internal.email} maxLength={254}
+              aria-invalid={error === "internalEmail"} aria-describedby={error === "internalEmail" ? errorId : undefined}
+              onChange={() => setError("")} />
+          </label>
+          {error === "internalEmail" && <p id={errorId} role="alert">Enter a valid internal email address.</p>}
           <label>Internal phone<Input name="phone" type="tel" defaultValue={organizer?.internal.phone} maxLength={40} /></label>
           <label>Editorial notes<Textarea name="notes" defaultValue={organizer?.internal.notes} maxLength={2000} /></label>
         </fieldset>
@@ -147,7 +165,7 @@ export function Organizers() {
         rows={organizers.map(item => ({
           id: item.id, name: item.name, detail: host(item.website) || "No website",
           status: item.active ? "Active" : "Inactive", search: item.website,
-          logo: item.logo[0] && <LocalImage media={item.logo[0]} />,
+          logo: item.logo[0] && <PreviewImage media={item.logo[0]} />,
         }))} />
       {editor !== null && (
         <OrganizerEditor organizer={organizers.find(item => item.id === editor)} onClose={() => setEditor(null)}

@@ -22,14 +22,20 @@ PowerShell blocks the npm script shim.
 
 ```sh
 npm run verify
-npx playwright install chromium
-npm test
+npx playwright install chromium firefox webkit
+npm test -- --browser=all
 npm audit
 ```
 
 `verify` runs ESLint, Next.js route type generation, TypeScript checking, and a
 production build. The Playwright suite compiles an isolated component fixture and
 starts that build on loopback port 3100.
+Leave the port free and run the suite after `npm run verify`. For a single
+engine run `npm test -- --browser=firefox` or substitute `webkit` or `chromium`.
+`npm test` defaults to Chromium. Leave `WORKSHOP_BROWSER_CHANNEL` unset for
+the multi-browser suite. The tests use the checked-in Playwright config.
+No local review scripts, test credentials or running dev server are needed.
+The separate dependency audit queries the npm registry.
 To use an installed Chrome or Edge, set `WORKSHOP_BROWSER_CHANNEL` to `chrome`
 or `msedge` instead of installing Playwright Chromium. Use `npm start` to run
 the production build manually.
@@ -40,11 +46,12 @@ compatibility pin after upstream support is available.
 
 ## Project status
 
-Through Phase 03, Home, Explore, workshop details, About, Contact, Privacy
-and Terms are implemented. Listings are fictional. Apply uses example URLs,
-bookmarks are temporary, and contact and report forms send no data. Legal
-copy is draft. Authentication, account and administration routes are previews
-without access controls. Keep private and production data out of them.
+All 22 primary interfaces and the supporting MFA walkthrough are implemented
+as a frontend preview. Listings are fictional. Apply uses example URLs,
+and contact and report forms send no data. Legal copy is draft.
+Authentication, account and administration routes have no access controls.
+Use sample data only. A full reload resets in-memory previews. The theme
+preference persists separately.
 
 The [milestone reports](docs/reports/) record implementation and verification.
 Screenshot archives and visual comparisons referenced there stay local.

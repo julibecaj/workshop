@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useHydrated } from "@/components/ui/use-hydrated";
 import { Button } from "@/components/ui/button";
 import { AuthField, validate, type AuthKind, type FieldErrors } from "./auth-fields";
 import { Feedback } from "./feedback";
@@ -14,13 +15,12 @@ const copy = {
   reset: { title: "A fresh start.", intro: "Choose a new password for your account.", action: "Reset password" },
 };
 
-const subscribe = () => () => {};
 type Phase = "idle" | "retry" | "loading" | "failing" | "error" | "success" | "expired";
 
 type FormProps = { kind: AuthKind; simulateError: boolean; expired: boolean };
 
 export function AuthForm({ kind, simulateError, expired }: FormProps) {
-  const ready = useSyncExternalStore(subscribe, () => true, () => false);
+  const ready = useHydrated();
   const [phase, setPhase] = useState<Phase>(expired ? "expired" : "idle");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [announcement, setAnnouncement] = useState("");

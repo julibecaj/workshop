@@ -6,6 +6,7 @@ import { useRef } from "react";
 import { Container } from "@/components/layout/container";
 import { NavigationLinks } from "@/components/layout/public-header";
 import { ThemeSwitcher } from "@/components/ui/theme-switcher";
+import { openDialog } from "@/components/ui/dialog";
 import { Avatar } from "./avatar";
 import { useMember } from "./member-preview";
 
@@ -28,14 +29,14 @@ export function MemberHeader() {
           <div className="flex items-center justify-self-end gap-8 xl:gap-16">
             <Link href="/saved" className="hidden text-lg text-link hover:underline lg:block">Saved</Link>
             <button className="member-menu-trigger" aria-haspopup="dialog" aria-controls="member-menu"
-              onClick={() => menu.current?.showModal()}>
+              onClick={event => openDialog(event.currentTarget, menu.current)}>
               <span className="lg:hidden">Menu</span>
               <span className="hidden lg:inline">My account</span>
               <Avatar profile={profile} />
             </button>
           </div>
         </Container>
-        <dialog ref={menu} id="member-menu" className="member-menu" aria-labelledby="member-menu-title">
+        <dialog key={path} ref={menu} id="member-menu" className="member-menu" aria-labelledby="member-menu-title">
           <div className="flex items-center justify-between gap-4">
             <h2 className="font-bold" id="member-menu-title">My account</h2>
             <button onClick={close}>Close</button>

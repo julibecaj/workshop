@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useId, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
+import { LocalImage, validImage } from "@/components/ui/local-image";
 import type { Media } from "./model";
 
 const limits = {
@@ -9,32 +10,8 @@ const limits = {
   gallery: { mb: 5, edge: 1920, count: 5 },
 };
 
-async function checkFile(file: File, limit: { mb: number; edge: number }) {
-  if (file.size > limit.mb * 1024 * 1024) return false;
-  const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
-  const has = (signature: number[], offset = 0) => signature.every((b, i) => bytes[i + offset] === b);
-  if (!(file.type === "image/jpeg" && has([255, 216, 255]) ||
-    file.type === "image/png" && has([137, 80, 78, 71, 13, 10, 26, 10]) ||
-    file.type === "image/webp" && has([82, 73, 70, 70]) && has([87, 69, 66, 80], 8))) return false;
-  const image = await createImageBitmap(file);
-  const valid = image.width > 0 && image.height > 0 && Math.max(image.width, image.height) <= limit.edge;
-  image.close();
-  return valid;
-}
-
-export function LocalImage({ media }: { media: Media }) {
-  // The local file never passes through an image service or the network.
-  const attach = useCallback((node: HTMLImageElement | null) => {
-    if (!node) return;
-    const url = URL.createObjectURL(media.file);
-    node.src = url;
-    return () => URL.revokeObjectURL(url);
-  }, [media.file]);
-  return (
-    <picture className="admin-image">
-      <img alt={media.alt || "Local preview"} ref={attach} />
-    </picture>
-  );
+export function PreviewImage({ media }: { media: Media }) {
+  return <LocalImage file={media.file} alt={media.alt || "Local preview"} className="admin-image" />;
 }
 
 type PickerProps = { kind: keyof typeof limits; value: Media[]; onChange: (next: Media[]) => void };
@@ -42,20 +19,26 @@ type PickerProps = { kind: keyof typeof limits; value: Media[]; onChange: (next:
 export function ImagePicker({ kind, value, onChange }: PickerProps) {
   const [error, setError] = useState("");
   const [checking, setChecking] = useState(false);
+  const sequence = useRef(0);
+  useLayoutEffect(() => () => { sequence.current++; }, []);
   const hint = useId();
   const limit = limits[kind];
   const gallery = kind === "gallery";
   const label = gallery ? "Add gallery images" : "Add " + kind;
   async function select(files: File[]) {
+    const request = ++sequence.current;
     setError("");
     if (files.length + value.length > limit.count) {
+      setChecking(false);
       setError("Select up to " + limit.count + " images in total.");
       return;
     }
     setChecking(true);
     const chosen: Media[] = [];
     for (const file of files) {
-      if (!await checkFile(file, limit).catch(() => false)) {
+      const valid = await validImage(file, limit.mb, limit.edge);
+      if (sequence.current !== request) return;
+      if (!valid) {
         setError("Invalid image. Check its format, size and dimensions.");
         setChecking(false);
         return;
@@ -74,7 +57,8 @@ export function ImagePicker({ kind, value, onChange }: PickerProps) {
     <fieldset className="admin-picker" aria-busy={checking} disabled={checking}>
       <legend className="sr-only">{kind} images</legend>
       {value.length < limit.count && <label className="admin-file">{label}
-        <input type="file" multiple={gallery} aria-describedby={hint} aria-label={label}
+        <input type="file" multiple={gallery} aria-describedby={error ? hint + " " + hint + "-error" : hint}
+          aria-invalid={!!error} aria-label={label}
           accept="image/png,image/jpeg,image/webp" onChange={e => {
             const files = Array.from(e.target.files ?? []);
             e.target.value = "";
@@ -83,10 +67,16 @@ export function ImagePicker({ kind, value, onChange }: PickerProps) {
       </label>}
       <p id={hint}>JPEG, PNG or WebP · Up to {limit.mb} MB and {limit.edge} px per image{gallery && " · Five images maximum"}. Local preview only.</p>
       {checking && <p role="status">Checking images…</p>}
-      {error && <p role="alert">{error}</p>}
+      {error && <>
+        <p id={hint + "-error"} role="alert">{error}</p>
+        <button type="button" className="admin-link" onClick={event => {
+          event.currentTarget.closest("fieldset")?.querySelector("input")?.focus();
+          setError("");
+        }}>Discard invalid selection</button>
+      </>}
       {value.map((media, i) => (
         <div className="admin-media" key={i}>
-          <LocalImage media={media} />
+          <PreviewImage media={media} />
           <div>
             <label>{gallery ? "Image " + (i + 1) : kind === "poster" ? "Poster" : "Logo"} alternative text
               <input value={media.alt} maxLength={240} onChange={e =>

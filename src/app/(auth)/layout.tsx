@@ -7,7 +7,7 @@ import "./auth-layout.css";
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <a href="#main-content" className="public-skip">Skip to content</a>
+      <a href="#main-content" tabIndex={0} className="public-skip">Skip to content</a>
       <div className="auth-mobile-header">
         <PublicHeader />
       </div>

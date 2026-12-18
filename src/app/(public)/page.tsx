@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Form from "next/form";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/layout/container";
@@ -41,7 +42,7 @@ export default function HomePage() {
         <Container><p>Technology + Design + Art + Business + Education + Stay curious</p></Container>
       </div>
       <Container className="home-discovery">
-        <form action="/workshops" role="search" className="home-search">
+        <Form action="/workshops" role="search" className="home-search">
           <label>
             <span>What do you want to learn?</span>
             <input name="q" type="search" maxLength={100} placeholder="Search a topic, skill or workshop" className="public-field" />
@@ -54,7 +55,7 @@ export default function HomePage() {
             </select>
           </label>
           <Button type="submit" className="public-action">Find workshops <ArrowUpRight aria-hidden="true" /></Button>
-        </form>
+        </Form>
         <section aria-labelledby="featured-heading" className="home-featured">
           <div className="home-featured-heading">
             <h2 id="featured-heading" className="public-display text-display-md">Good things are happening.</h2>

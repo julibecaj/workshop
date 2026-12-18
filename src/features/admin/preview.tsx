@@ -5,37 +5,33 @@ import { usePathname, useRouter } from "next/navigation";
 import { sampleMessages, sampleOrganizers, sampleReports, sampleUsers, sampleWorkshops,
   type Listing, type Organizer, type User, type Message, type Report } from "./model";
 import { Modal } from "./ui";
+import { useDrafts, useRecords } from "./drafts";
 
 type Confirmation = { title: string; description: string; onConfirm: () => void };
 
 function usePreviewData() {
-  const [workshops, setWorkshops] = useState(sampleWorkshops);
-  const [organizers, setOrganizers] = useState(sampleOrganizers);
-  const [users, setUsers] = useState(sampleUsers);
-  const [messages, setMessages] = useState(sampleMessages);
-  const [reports, setReports] = useState(sampleReports);
-  const [dirty, setDirty] = useState(false);
-  // A same-document history traversal may unmount the editor without beforeunload.
-  const [pending, setPending] = useState<Listing | null>(null);
+  const { records, update } = useRecords({
+    workshops: sampleWorkshops, organizers: sampleOrganizers, users: sampleUsers,
+    messages: sampleMessages, reports: sampleReports,
+  });
   const [notice, notify] = useState("");
   const [prompt, setPrompt] = useState<Confirmation | null>(null);
 
   return {
-    workshops, organizers, users, messages, reports, dirty, setDirty, pending, setPending, notice, notify, prompt, setPrompt,
+    ...records, notice, notify, prompt, setPrompt,
     confirm(title: string, description: string, onConfirm: () => void) {
       setPrompt({ title, description, onConfirm });
     },
     saveWorkshop(item: Listing) {
-      setPending(previous => previous?.id === item.id ? null : previous);
-      setWorkshops(current => [item, ...current.filter(w => w.id !== item.id)]);
+      update("workshops", current => [item, ...current.filter(w => w.id !== item.id)]);
     },
     saveOrganizer(item: Organizer) {
-      setOrganizers(current => current.some(o => o.id === item.id)
+      update("organizers", current => current.some(o => o.id === item.id)
         ? current.map(o => o.id === item.id ? item : o) : [item, ...current]);
     },
-    saveUser(item: User) { setUsers(current => current.map(u => u.id === item.id ? item : u)); },
-    saveMessage(item: Message) { setMessages(current => current.map(m => m.id === item.id ? item : m)); },
-    saveReport(item: Report) { setReports(current => current.map(r => r.id === item.id ? item : r)); },
+    saveUser(item: User) { update("users", current => current.map(u => u.id === item.id ? item : u)); },
+    saveMessage(item: Message) { update("messages", current => current.map(m => m.id === item.id ? item : m)); },
+    saveReport(item: Report) { update("reports", current => current.map(r => r.id === item.id ? item : r)); },
   };
 }
 
@@ -46,18 +42,15 @@ export function useAdmin() {
   return data;
 }
 
-// Scope sample data to the admin layout. No session, authorisation or persistence.
+// Prompts and notices belong only to the mounted admin layout.
 export function AdminPreview({ children }: { children: ReactNode }) {
   const data = usePreviewData();
-  const { prompt, setPrompt, dirty, setDirty, notice, notify } = data;
-  const router = useRouter();
+  const { prompt, setPrompt, notice, notify } = data;
   const path = usePathname();
-  const region = useRef<HTMLDivElement>(null);
   const [previousPath, setPreviousPath] = useState(path);
   if (path !== previousPath) {
     setPreviousPath(path);
     setPrompt(null);
-    setDirty(false);
   }
 
   useEffect(() => {
@@ -66,31 +59,9 @@ export function AdminPreview({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timer);
   }, [notice, notify]);
 
-  useEffect(() => {
-    if (!dirty) return;
-    function warn(event: BeforeUnloadEvent) { event.preventDefault(); event.returnValue = true; }
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
-
   return (
     <AdminContext value={data}>
-      <div ref={region} className="admin-preview" onClickCapture={event => {
-        if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        const link = (event.target as Element).closest("a");
-        if (!link || link.target || link.origin !== location.origin || link.href === location.href || link.getAttribute("href")?.startsWith("#")) return;
-        const saving = region.current?.querySelector(".admin-editor[aria-busy=true]");
-        if (!dirty && !saving) return;
-        event.preventDefault();
-        event.stopPropagation();
-        if (saving) return;
-        data.confirm("Discard changes?", "Your unsaved workshop edits will be lost.", () => {
-          data.setPending(null);
-          setDirty(false);
-          region.current?.querySelector<HTMLDialogElement>(".admin-menu[open]")?.close();
-          router.push(link.pathname + link.search + link.hash);
-        });
-      }}>
+      <NavigationGuard>
         {children}
         <div role="status" className="admin-notice">{notice}</div>
         {prompt && <Modal key={path} title={prompt.title} onClose={() => setPrompt(null)}>
@@ -101,7 +72,46 @@ export function AdminPreview({ children }: { children: ReactNode }) {
             <button className="admin-btn" onClick={() => { setPrompt(null); prompt.onConfirm(); }}>Confirm</button>
           </div>
         </Modal>}
-      </div>
+      </NavigationGuard>
     </AdminContext>
+  );
+}
+
+function NavigationGuard({ children }: { children: ReactNode }) {
+  const { pending, discard } = useDrafts();
+  const { confirm, notify } = useAdmin();
+  const region = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  return (
+    <div ref={region} className="admin-preview" onClickCapture={event => {
+      if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const target = event.target as Element;
+      // WebKit leaves focus on the previous field for pointer-activated buttons.
+      // A native dialog restores focus to whichever control was focused at open.
+      target.closest<HTMLButtonElement>("button")?.focus({ preventScroll: true });
+      const link = target.closest("a");
+      if (!link || link.target || link.origin !== location.origin || link.pathname === location.pathname) return;
+      const editor = region.current?.querySelector<HTMLFormElement>(".admin-editor");
+      const id = editor?.dataset.listing;
+      if (id === undefined) return;
+      const saving = editor?.getAttribute("aria-busy") === "true";
+      const checking = editor?.querySelector(".admin-picker:disabled");
+      if (!saving && !pending.has(id) && !checking) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (saving) return;
+      if (checking) {
+        notify("Please wait for the image check to finish.");
+        return;
+      }
+      link.focus({ preventScroll: true });
+      confirm("Discard changes?", "Your unsaved workshop edits will be lost.", () => {
+        discard(id);
+        region.current?.querySelector<HTMLDialogElement>(".admin-menu[open]")?.close();
+        router.push(link.pathname + link.search + link.hash);
+      });
+    }}>
+      {children}
+    </div>
   );
 }

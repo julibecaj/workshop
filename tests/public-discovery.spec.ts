@@ -23,6 +23,8 @@ test("Explore shares searches and filters, uses AND across facets, and shows emp
   await page.goto("/workshops?category=art&category=design&price=free");
   await expect(page.getByRole("status")).toHaveText("1 workshop");
   await expect(page.getByRole("heading", { name: "Visual storytelling" })).toBeVisible();
+  // Debounced navigation is attached at hydration. Native GET works without JS.
+  await expect(page.getByRole("combobox", { name: "Theme" })).toBeEnabled();
   await page.getByRole("searchbox", { name: "Search workshops" }).fill("nonexistent skill");
   await expect(page.getByRole("heading", { name: "No workshops found" })).toBeVisible();
   await expect(page).toHaveURL(/q=nonexistent\+skill/);
@@ -84,6 +86,7 @@ test("mobile menu and filter sheet work by keyboard and restore focus on Escape"
 });
 
 test("Home and Explore do not overflow at the approved comparison widths", async ({ page }) => {
+  test.slow(); // Twelve navigations and per-word layout checks.
   for (const width of [320, 390, 768, 1024, 1440, 1800]) {
     await page.setViewportSize({ width, height: 900 });
     for (const path of ["/", "/workshops"]) {

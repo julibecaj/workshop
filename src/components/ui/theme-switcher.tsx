@@ -1,18 +1,15 @@
 "use client";
 
-import { useId, useSyncExternalStore } from "react";
+import { useId } from "react";
+import { useHydrated } from "@/components/ui/use-hydrated";
 import { useTheme } from "next-themes";
 import { ChevronDown } from "lucide-react";
 import { Label } from "./field";
 
-const subscribe = () => () => {};
-const getClientSnapshot = () => true;
-const getServerSnapshot = () => false;
-
 export function ThemeSwitcher() {
   const id = useId();
   const { theme, setTheme } = useTheme();
-  const ready = useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);
+  const ready = useHydrated();
 
   // Keep the server and initial hydration markup identical while the provider resolves storage.
   return (

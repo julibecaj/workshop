@@ -31,6 +31,7 @@ test("Home poster opens the right listing and its category returns to filtered E
 });
 
 test("every Explore card resolves to its listing and only open fixtures offer external Apply", async ({ page }) => {
+  test.slow(); // Visit each of the fourteen fixture pages.
   await page.goto("/workshops?limit=24");
   const links = page.getByRole("link", { name: /^View workshop:/ });
   await expect(links).toHaveCount(workshops.length);

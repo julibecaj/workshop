@@ -24,7 +24,7 @@ const families = [
 
 const digest = (body: Buffer) => createHash("sha256").update(body).digest("hex");
 
-test("local faces serve unchanged files and render Albanian letters at each weight", async ({ page }) => {
+test("local faces serve unchanged files and render Albanian letters at each weight", async ({ page, browserName }) => {
   const responses: Response[] = [];
   page.on("response", (response) => {
     if (response.request().resourceType() === "font") responses.push(response);
@@ -33,10 +33,9 @@ test("local faces serve unchanged files and render Albanian letters at each weig
   await expect(page.getByRole("combobox", { name: "Theme" })).toBeEnabled();
 
   // FontFaceSet.load alone cannot detect a different font supplying missing glyphs.
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("DOM.enable");
-  await cdp.send("CSS.enable");
-  const { root } = await cdp.send("DOM.getDocument");
+  const cdp = browserName === "chromium" ? await page.context().newCDPSession(page) : null;
+  await cdp?.send("DOM.enable");
+  await cdp?.send("CSS.enable");
   const expected: string[] = [];
   for (const family of families) {
     const value = await page.locator("body").evaluate(
@@ -62,13 +61,16 @@ test("local faces serve unchanged files and render Albanian letters at each weig
       }, { value, weight });
       const descriptor = family.variable === "--font-cabinet-grotesk" ? "400 700" : String(weight);
       expect(faces).toEqual([[descriptor, "loaded"]]);
-      const { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector: "#font-probe" });
-      const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
-      expect(fonts).toMatchObject([{ isCustomFont: true, familyName: family.name, glyphCount: 4 }]);
-      if (family.variable === "--font-thunder") {
-        expect(fonts[0].postScriptName).toBe(weight === 700 ? "Thunder-BoldLC" : "Thunder-ExtraBoldLC");
-      } else if (family.variable === "--font-offbit") {
-        expect(fonts[0].postScriptName).toBe("OffBit-Regular");
+      if (cdp) {
+        const { root } = await cdp.send("DOM.getDocument");
+        const { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector: "#font-probe" });
+        const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
+        expect(fonts).toMatchObject([{ isCustomFont: true, familyName: family.name, glyphCount: 4 }]);
+        if (family.variable === "--font-thunder") {
+          expect(fonts[0].postScriptName).toBe(weight === 700 ? "Thunder-BoldLC" : "Thunder-ExtraBoldLC");
+        } else if (family.variable === "--font-offbit") {
+          expect(fonts[0].postScriptName).toBe("OffBit-Regular");
+        }
       }
       await page.locator("#font-probe").evaluate((probe) => probe.remove());
     }
@@ -82,15 +84,15 @@ test("local faces serve unchanged files and render Albanian letters at each weig
   expect(served.sort()).toEqual(expected.sort());
 });
 
-test("Home and Explore use the intended roles and weights, including missing-family fallbacks", async ({ page }) => {
+test("Home and Explore use the intended roles and weights, including missing-family fallbacks", async ({ page, browserName }) => {
   const [ui, display, accent] = families;
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("DOM.enable");
-  await cdp.send("CSS.enable");
+  const cdp = browserName === "chromium" ? await page.context().newCDPSession(page) : null;
+  await cdp?.send("DOM.enable");
+  await cdp?.send("CSS.enable");
   for (const path of ["/", "/workshops"]) {
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
-    const { root } = await cdp.send("DOM.getDocument");
+    const root = (await cdp?.send("DOM.getDocument"))?.root;
     const roles = [
       [".public-header > .public-wordmark", ui, 700],
       [".public-desktop-nav a", ui, 400],
@@ -109,7 +111,7 @@ test("Home and Explore use the intended roles and weights, including missing-fam
       if (family.provisioned) {
         expect(first, selector).toMatch(family.name);
         // Inputs paint their placeholder in a shadow tree, not a direct text node.
-        if (selector !== ".public-field") {
+        if (cdp && root && selector !== ".public-field") {
           const { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector });
           const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
           expect(fonts, selector).toMatchObject([{ isCustomFont: true, familyName: family.name }]);

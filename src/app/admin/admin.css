@@ -52,6 +52,7 @@ aside.admin-rail { display: none; }
 .admin-heading {
   @apply mb-10 grid items-end gap-x-6 lg:mb-14;
   .admin-pixel { @apply mb-6 text-muted-foreground; }
+  nav a { @apply inline-flex min-h-6 items-center; }
   nav a:hover { text-decoration: underline; }
   h1 { font-size: clamp(2.875rem, 10vw, 4.75rem); }
   p { @apply mt-6 text-lg text-muted-foreground lg:mt-[2.3125rem] lg:text-[1.3125rem]; line-height: 1.24; }

@@ -112,7 +112,7 @@
   }
 
   .auth-consent input {
-    @apply mt-1 size-5 shrink-0 accent-action;
+    @apply mt-0.5 size-6 shrink-0 accent-action;
   }
 
   .auth-consent a {

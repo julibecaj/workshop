@@ -5,6 +5,8 @@ import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { openDialog } from "@/components/ui/dialog";
+import { useMobileDialog } from "@/components/ui/use-mobile-dialog";
 import { discoveryHref, filterKeys, filterLabel, filterOptions, pageSize, sortOptions, type DiscoverySearch, type FilterKey, type FilterValues } from "./discovery-search";
 
 function toggleFilter(filters: FilterValues, key: FilterKey, value: string) {
@@ -22,7 +24,17 @@ function FilterChoice({ facet, selected, onToggle, inSheet = false }: {
   const value = selected.length === 1 ? filterLabel(facet, selected[0]) : selected.length || empty;
 
   return (
-    <details className="discovery-facet">
+    <details className="discovery-facet" name={inSheet ? undefined : "explore-facets"}
+      onKeyDown={event => {
+        if (inSheet || event.key !== "Escape" || !event.currentTarget.open) return;
+        event.currentTarget.open = false;
+        event.currentTarget.querySelector("summary")?.focus();
+      }}
+      onBlur={event => {
+        if (!inSheet && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+          event.currentTarget.open = false;
+        }
+      }}>
       <summary className="public-field">
         {inSheet && <span aria-hidden="true" className="discovery-facet-label">{label}</span>}
         <span className="discovery-facet-value">
@@ -44,7 +56,7 @@ export function DiscoveryControls({ search, count }: { search: DiscoverySearch; 
   const router = useRouter();
   const query = useRef<HTMLInputElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const filterDialog = useRef<HTMLDialogElement>(null);
+  const filterDialog = useMobileDialog();
   const filterHeading = useId();
   const filterId = useId();
   const [filters, setFilters] = useOptimistic(search.filters);
@@ -111,7 +123,7 @@ export function DiscoveryControls({ search, count }: { search: DiscoverySearch; 
       <div className="explore-results-bar">
         <p role="status">{count} {count === 1 ? "workshop" : "workshops"}</p>
         <button type="button" className="public-field explore-filters-trigger" aria-haspopup="dialog" aria-controls={filterId}
-          onClick={() => { setDraft(filters); filterDialog.current?.showModal(); }}>
+          onClick={event => { setDraft(filters); openDialog(event.currentTarget, filterDialog.current); }}>
           Filters{selectedCount > 0 && ` (${selectedCount})`}
           <SlidersHorizontal aria-hidden="true" size={16} className="explore-filter-trigger-icon" />
         </button>
@@ -127,14 +139,24 @@ export function DiscoveryControls({ search, count }: { search: DiscoverySearch; 
         </label>
       </div>
       {selectedCount > 0 && (
-        <div className="explore-active-filters" aria-label="Active filters">
+        <div className="explore-active-filters" role="group" aria-label="Active filters">
           {filterKeys.flatMap((key) => filters[key].map((value) => (
             <button key={key + value} type="button" aria-label={`Remove ${filterLabel(key, value)}`}
-              onClick={() => navigate({ filters: toggleFilter(filters, key, value) })}>
+              onClick={event => {
+                const button = event.currentTarget;
+                const neighbor = button.nextElementSibling instanceof HTMLButtonElement
+                  ? button.nextElementSibling : button.previousElementSibling;
+                (neighbor instanceof HTMLButtonElement ? neighbor : query.current)?.focus();
+                navigate({ filters: toggleFilter(filters, key, value) });
+              }}>
               {filterLabel(key, value)} <span aria-hidden="true">×</span>
             </button>
           )))}
-          <Link href="/workshops" className="public-text-link" onClick={(event) => { event.preventDefault(); reset(); }}>Clear filters</Link>
+          <Link href="/workshops" className="public-text-link" onNavigate={event => {
+            event.preventDefault();
+            query.current?.focus();
+            reset();
+          }}>Clear filters</Link>
         </div>
       )}
       <dialog ref={filterDialog} id={filterId} className="explore-filter-sheet" aria-labelledby={filterHeading}>

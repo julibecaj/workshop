@@ -19,7 +19,7 @@
 
 .member-avatar {
   @apply inline-grid size-[4.5rem] shrink-0 place-items-center overflow-hidden bg-blueprint-lime text-[2.125rem] font-bold uppercase text-blueprint-ink lg:size-[5.5rem] lg:text-[2.625rem];
-  img { @apply size-full object-cover; }
+  picture, img { @apply block size-full object-cover; }
 }
 
 .member-menu-trigger {
@@ -71,7 +71,10 @@
 }
 @media (width >= 48rem) {
   .member .member-heading h1 { font-size: min(5.875rem, 10vw); }
-  .member-heading:has(+ .member-empty) h1 { font-size: min(5.625rem, 10vw); }
+  .member-saved .member-heading:has(+ .member-empty) {
+    margin-top: 2.3125rem;
+    h1 { font-size: min(5.625rem, 10vw); }
+  }
 }
 
 .member-overview {
@@ -140,6 +143,7 @@
   .workshop-card-info time { font: inherit; text-transform: none; }
   .member-availability { @apply text-base font-medium; }
   .workshop-card-foot a { @apply w-full justify-between; }
+  .workshop-card-foot a svg { @apply size-8; stroke-width: 1.5; }
 }
 body[data-thunder] .member-cards .workshop-poster-title {
   font-size: min(4rem, 20.5cqi);
@@ -152,12 +156,12 @@ body[data-thunder] .member-cards .workshop-poster-title span + span { margin-blo
 }
 .member-saved > .public-text-link { @apply mt-6 gap-10 text-lg md:mt-11 md:text-[1.3125rem]; }
 .member-empty {
-  @apply mt-12 grid items-center gap-10 md:mt-28 md:mb-36 md:grid-cols-[43.45%_1fr] md:gap-[8.33%];
+  @apply mt-12 grid items-center gap-10 md:mt-[7.3125rem] md:mb-36 md:grid-cols-[43.45%_1fr] md:gap-[8.33%];
   > div:first-child { @apply flex aspect-[584/520] flex-col justify-between bg-blueprint-primary px-[5.5%] pt-[27.4%] pb-[10%] text-blueprint-white; }
   > div:first-child svg { width: 69.2%; margin-inline-start: 10%; }
   .public-eyebrow { font-size: clamp(.875rem, 1.5vw, 1.3125rem); }
   h2 { font-size: clamp(2.5rem, 4vw, 3.375rem); }
-  h2 + p { @apply my-8 text-xl text-muted-foreground lg:mt-11 lg:mb-14 lg:text-[1.4375rem]; }
+  h2 + p { @apply my-8 text-xl text-muted-foreground lg:mt-11 lg:mb-20 lg:text-[1.4375rem]; }
   .public-action { @apply w-full max-w-[25rem]; }
   a + p { @apply mt-10 max-w-[25rem] text-lg text-muted-foreground; }
 }

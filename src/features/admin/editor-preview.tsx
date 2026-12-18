@@ -1,5 +1,5 @@
 import { categories } from "@/features/discovery/workshops";
-import { LocalImage } from "./images";
+import { PreviewImage } from "./images";
 import { isHttps, type Listing } from "./model";
 import { useAdmin } from "./preview";
 import { Modal } from "./ui";
@@ -23,7 +23,7 @@ export function ListingPreview({ item, onClose }: { item: Listing; onClose: () =
     <Modal title="Preview listing" onClose={onClose}>
       <p className="mb-4 text-muted-foreground">Unsaved preview. Registration is disabled.</p>
       <article className="editor-preview">
-        {item.poster[0] ? <LocalImage media={item.poster[0]} /> : (
+        {item.poster[0] ? <PreviewImage media={item.poster[0]} /> : (
           <div className={`p-6 text-blueprint-ink ${category?.color ?? "bg-blueprint-lime"}`}>
             <p className="font-decorative uppercase">{item.category || "Workshop"}</p>
             <p aria-hidden="true" className="admin-display mt-5 text-5xl">{item.title || "Untitled workshop"}</p>
@@ -40,7 +40,7 @@ export function ListingPreview({ item, onClose }: { item: Listing; onClose: () =
         {content.map(([label, value]) => value && <section className="mt-5" key={label}>
           <h4 className="font-bold">{label}</h4><p className="whitespace-pre-line">{value}</p>
         </section>)}
-        {item.images.map((media, index) => <LocalImage key={index} media={media} />)}
+        {item.images.map((media, index) => <PreviewImage key={index} media={media} />)}
       </article>
       <button className="admin-btn secondary mt-6" onClick={onClose}>Back to editor</button>
     </Modal>

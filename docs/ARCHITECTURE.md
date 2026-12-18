@@ -5,7 +5,8 @@
 WORKSHOP is one Next.js App Router application, organized as a feature-oriented
 modular monolith. The public, authentication, account and administration
 layouts share one server-rendered root. Public pages use the public header
-and footer. The other areas use `AreaShell`. Route groups keep the same URLs.
+and footer. Authentication, member and admin layouts own their area navigation.
+Route groups keep the same URLs.
 Layouts own the skip link and main landmark. Each route owns its heading
 and page content. Account and administration previews
 explicitly indicate that access controls and private data are not connected.
@@ -26,7 +27,29 @@ explicitly indicate that access controls and private data are not connected.
 
 Add `brand`, `shared`, `lib`, `hooks`, `types`, `config` or `assets` only
 when real shared code, configuration or approved assets need those directories.
-No data access, integration or deployment configuration is introduced here.
+## Frontend integration boundaries
+
+The root keeps theme, bookmarks, fictional profile and admin preview memory
+alive across client navigation. Only the theme uses durable storage. Admin
+fixtures load inside the admin area. The root holds edited records and pending
+listings separately so typing does not invalidate list consumers. File objects
+stay in memory, while each mounted image owns and revokes its own object URL.
+Admin prompts and feedback stay scoped to that layout. Reload resets all
+preview records. Clear user-specific state on any future session transition.
+
+| Area | Current boundary and future handoff |
+| --- | --- |
+| Discovery | Public server pages use `discovery-search.ts`, `workshops.ts` and `workshop-details.ts`. Replace fixture reads with published listings while preserving URL filters, slugs and external Apply. |
+| Identity | `auth-form.tsx` and feedback own the simulated states. Keep one login. A server session must establish identity, check roles and enforce admin MFA for every protected operation. |
+| Profiles and interests | `member-preview.tsx` and Settings own the sample profile. Scope future reads and updates to the verified owner. Verify email changes separately. |
+| Bookmarks | `saved-preview.tsx` maintains an ordered shortlist. Reconcile with owner-scoped saved workshop IDs and handle failed writes. |
+| Administration | `admin/preview.tsx` coordinates simulated operations. Enforce permissions, publication rules and concurrent-edit checks on the server before changing real records. |
+| Media | `local-image.tsx` checks bytes, format and decoded dimensions for UX. Authenticate uploads, bound decoding and validate again on the server before storage. |
+| Contact | The public contact form and admin message queue are independent previews. Validate and rate-limit submissions and restrict access to sender details. |
+| Reports | `detail-actions.tsx` captures a reason and optional text. Future review must link to a real workshop and stay separate from publication decisions. |
+
+No backend connections are active. Future data access needs server authorization
+and row-level policies. Never ship private records through these preview contexts.
 
 ## Design system
 

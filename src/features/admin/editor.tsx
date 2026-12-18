@@ -2,16 +2,18 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { Input, Label, Textarea } from "@/components/ui/field";
+import { useHydrated } from "@/components/ui/use-hydrated";
 import { categories, formats } from "@/features/discovery/workshops";
 import { blankListing, type Listing } from "./model";
 import { useAdmin } from "./preview";
+import { useDrafts } from "./drafts";
 import { Badge, Heading } from "./ui";
 import { ImagePicker } from "./images";
 import { OrganizerEditor } from "./organizers";
 import { ListingPreview } from "./editor-preview";
-import { nextSlug, validateListing, type ListingErrors } from "./editor-validation";
+import { nextSlug, validateListing } from "./editor-validation";
 import "./editor.css";
 
 type Field = Exclude<keyof Listing, "poster" | "images" | "featured" | "publishedBefore">;
@@ -34,43 +36,54 @@ export function WorkshopEditor({ id, simulateError }: { id?: string; simulateErr
           <p>{initial ? "Restore this archived workshop before editing it." : "Workshop not found in this preview."}</p>
           <Link className="admin-btn secondary mt-6" href={indexPath}>Back to workshops</Link>
         </div>
-      ) : <Editor initial={initial} simulateError={simulateError} />}
+      ) : <Editor key={initial.id} initial={initial} simulateError={simulateError} />}
     </>
   );
 }
 
 function Editor({ initial, simulateError }: { initial: Listing; simulateError: boolean }) {
   const router = useRouter();
-  const { workshops, organizers, saveWorkshop, setDirty, pending, setPending, confirm, notify } = useAdmin();
-  const [restored] = useState(() => pending?.id === initial.id);
-  const [draft, setDraft] = useState(() => pending?.id === initial.id ? pending : initial);
-  const [errors, setErrors] = useState<ListingErrors>({});
+  const ready = useHydrated();
+  const { workshops, organizers, saveWorkshop, confirm, notify } = useAdmin();
+  const { pending, setPending, discard } = useDrafts();
+  const entry = pending.get(initial.id);
+  const [restored] = useState(Boolean(entry));
+  // List actions can change publication state while a draft is off screen.
+  const draft = entry ? {
+    ...entry.listing, status: initial.status, publishedBefore: initial.publishedBefore,
+    slug: initial.publishedBefore ? initial.slug : entry.listing.slug,
+  } : initial;
+  const [attempt, setAttempt] = useState<"draft" | "publish" | null>(null);
+  const normalized = {
+    ...draft, title: draft.title.trim(), url: draft.url.trim(),
+    slug: draft.slug || nextSlug(draft.title, workshops, draft.id),
+  };
+  const errors = attempt ? validateListing(normalized, workshops, organizers, attempt === "publish") : {};
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState(false);
   const [adding, setAdding] = useState(false);
   const [previewing, setPreviewing] = useState(false);
-  const [customSlug, setCustomSlug] = useState(Boolean(initial.id));
+  const customSlug = entry?.customSlug ?? Boolean(initial.id);
   const firstAttempt = useRef(true);
   const timer = useRef<number | undefined>(undefined);
   const form = useRef<HTMLFormElement>(null);
   const published = initial.status === "Published";
   const canPublish = !published;
   const isDraft = initial.status === "Draft";
-  useEffect(() => {
-    if (restored) setDirty(true);
-    return () => {
-      window.clearTimeout(timer.current);
-      setDirty(false);
-    };
-  }, [restored, setDirty]);
+  useLayoutEffect(() => () => window.clearTimeout(timer.current), []);
 
-  function update(change: Partial<Listing>) {
-    const next = { ...draft, ...change };
-    setDraft(next);
-    setPending(next);
-    setErrors({});
+  function update(change: Partial<Listing>, manualSlug?: boolean) {
+    // Poster and gallery checks resolve independently. Merge into the latest
+    // draft so neither a slow file nor another picker can undo newer edits.
+    setPending(current => {
+      const previous = current.get(initial.id);
+      const listing = { ...(previous?.listing ?? initial), ...change };
+      return new Map(current).set(initial.id, {
+        listing,
+        customSlug: manualSlug ?? previous?.customSlug ?? customSlug,
+      });
+    });
     setFailure(false);
-    setDirty(true);
   }
 
   function changeField(key: Field, value: string) {
@@ -78,10 +91,9 @@ function Editor({ initial, simulateError }: { initial: Listing; simulateError: b
     if (key === "title" && !customSlug && !initial.publishedBefore) {
       change.slug = nextSlug(value, workshops, initial.id);
     }
-    if (key === "slug") setCustomSlug(Boolean(value));
     if (key === "priceType" && value !== "Paid") change.amount = "";
     if (key === "currency") change.currency = value.toUpperCase();
-    update(change);
+    update(change, key === "slug" ? Boolean(value) : undefined);
   }
 
   function field(key: Field, label: string, { type = "text", choices, placeholder }: Options = {}) {
@@ -124,7 +136,7 @@ function Editor({ initial, simulateError }: { initial: Listing; simulateError: b
         requestAnimationFrame(() => form.current?.querySelector<HTMLElement>('[role="alert"]')?.focus());
         return;
       }
-      setDirty(false);
+      discard(initial.id);
       saveWorkshop({ ...next, id: initial.id || crypto.randomUUID() });
       notify(next.status === "Draft" ? "Draft saved in this preview." :
         published || next.status === "Unpublished" ? "Workshop changes saved in this preview." : "Workshop published in this preview.");
@@ -134,18 +146,21 @@ function Editor({ initial, simulateError }: { initial: Listing; simulateError: b
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || event.currentTarget.querySelector(".admin-picker:disabled")) return;
+    if (busy) return;
+    if (event.currentTarget.querySelector(".admin-picker:disabled")) {
+      notify("Please wait for the image check to finish.");
+      return;
+    }
     const publish = published || (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "publish";
     const next: Listing = {
-      ...draft, title: draft.title.trim(), url: draft.url.trim(),
-      slug: draft.slug || nextSlug(draft.title, workshops, draft.id),
+      ...normalized,
       status: publish ? "Published" : initial.status,
       publishedBefore: initial.publishedBefore || publish,
     };
     const invalid = validateListing(next, workshops, organizers, publish);
     setFailure(false);
-    setErrors(invalid);
-    if (Object.keys(invalid).length) {
+    setAttempt(publish ? "publish" : "draft");
+    if (Object.keys(invalid).length || event.currentTarget.querySelector('.admin-picker [aria-invalid="true"]')) {
       requestAnimationFrame(() => {
         const input = form.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
         const panel = input?.closest("details");
@@ -162,9 +177,9 @@ function Editor({ initial, simulateError }: { initial: Listing; simulateError: b
 
   return (
     <>
-      <form className="admin-form admin-editor" ref={form} autoComplete="off" aria-busy={busy}
+      <form className="admin-form admin-editor" ref={form} data-listing={initial.id} autoComplete="off" aria-busy={busy}
         method="dialog" noValidate onSubmit={submit}>
-        <fieldset disabled={busy}>
+        <fieldset disabled={!ready || busy}>
           <div className="editor-bar">
             <Badge>{initial.status}</Badge>
             <div>

@@ -1,6 +1,8 @@
 "use client";
 
-import { useId, useRef } from "react";
+import { useId } from "react";
+import { useMobileDialog } from "@/components/ui/use-mobile-dialog";
+import { openDialog } from "@/components/ui/dialog";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Container } from "./container";
@@ -25,7 +27,7 @@ export function NavigationLinks({ path, onNavigate, mobile = false }: { path: st
 
 export function PublicHeader() {
   const path = usePathname();
-  const menu = useRef<HTMLDialogElement>(null);
+  const menu = useMobileDialog();
   const menuId = useId();
   const menuTitle = useId();
   const closeMenu = () => menu.current?.close();
@@ -40,11 +42,11 @@ export function PublicHeader() {
           <Link href="/register" className="public-action">Sign up</Link>
           <ThemeSwitcher />
         </div>
-        <button type="button" className="public-menu-button" aria-haspopup="dialog" aria-controls={menuId} onClick={() => menu.current?.showModal()}>
+        <button type="button" className="public-menu-button" aria-haspopup="dialog" aria-controls={menuId} onClick={event => openDialog(event.currentTarget, menu.current)}>
           Menu
         </button>
       </Container>
-      <dialog className="public-menu" ref={menu} id={menuId} aria-labelledby={menuTitle}>
+      <dialog key={path} className="public-menu" ref={menu} id={menuId} aria-labelledby={menuTitle}>
         <div className="public-menu-top">
           <Link href="/" className="public-wordmark" onClick={closeMenu}>WORKSHOP</Link>
           <button type="button" onClick={closeMenu}>Close</button>

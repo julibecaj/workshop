@@ -1,36 +1,25 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { useHydrated } from "@/components/ui/use-hydrated";
 import { useTheme } from "next-themes";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input, Label } from "@/components/ui/field";
+import { Input, Label, isValidEmail } from "@/components/ui/field";
+import { validImage } from "@/components/ui/local-image";
 import { categories, locations } from "@/features/discovery/workshops";
 import { ChangePassword, PrivacyActions } from "./account-dialogs";
 import { Avatar } from "./avatar";
 import { useMember, type MemberProfile } from "./member-preview";
 import "./settings.css";
 
-const subscribe = () => () => {};
 const sections = { personal: "Personal information", interests: "Interests", account: "Account", appearance: "Appearance", privacy: "Privacy" };
 const cities = [locations.tirana, locations.durres, locations.shkoder];
 
-async function validAvatar(file: File) {
-  if (file.size > 2 * 1024 * 1024) return false;
-  const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
-  const matches = (signature: number[], offset = 0) => signature.every((value, i) => bytes[i + offset] === value);
-  const valid = (file.type === "image/jpeg" && matches([255, 216, 255])) ||
-    (file.type === "image/png" && matches([137, 80, 78, 71, 13, 10, 26, 10])) ||
-    (file.type === "image/webp" && matches([82, 73, 70, 70]) && matches([87, 69, 66, 80], 8));
-  if (!valid) return false;
-  const image = await createImageBitmap(file);
-  const ok = image.width > 0 && image.height > 0;
-  image.close();
-  return ok;
-}
+const avatarHint = "Choose a JPEG, PNG or WebP image up to 2 MB and 256 × 256 px.";
 
 export function Settings({ simulateError }: { simulateError: boolean }) {
-  const ready = useSyncExternalStore(subscribe, () => true, () => false);
+  const ready = useHydrated();
   const { profile, setProfile, logout } = useMember();
   const { theme, setTheme } = useTheme();
   const [draft, setDraft] = useState(profile);
@@ -42,7 +31,25 @@ export function Settings({ simulateError }: { simulateError: boolean }) {
   const timer = useRef<number | undefined>(undefined);
   const attempted = useRef(false);
   const save = useRef<HTMLButtonElement>(null);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const restoreSaveFocus = useRef(false);
+  const avatarInput = useRef<HTMLInputElement>(null);
+  const selection = useRef(0);
+  useEffect(() => () => {
+    window.clearTimeout(timer.current);
+    selection.current++;
+  }, []);
+
+  // Wait for the fieldset to be enabled. Do not pull focus back from a link
+  // or another control the user reached while the request was pending.
+  useLayoutEffect(() => {
+    if (saving || !restoreSaveFocus.current) return;
+    restoreSaveFocus.current = false;
+    const active = document.activeElement;
+    if (!active || active === document.body || active === document.documentElement ||
+      save.current?.closest("fieldset")?.contains(active)) {
+      save.current?.focus({ preventScroll: true });
+    }
+  }, [saving]);
 
   function update(change: Partial<MemberProfile>) {
     setDraft(current => ({ ...current, ...change }));
@@ -51,37 +58,45 @@ export function Settings({ simulateError }: { simulateError: boolean }) {
   }
 
   async function selectAvatar(file: File) {
+    const revision = ++selection.current;
     setChecking(true);
-    const valid = await validAvatar(file).catch(() => false);
+    setErrors(current => ({ ...current, avatar: undefined }));
+    setMessage("");
+    setFailed(false);
+    const valid = await validImage(file, 2, 256);
+    if (revision !== selection.current) return;
     setChecking(false);
     if (valid) update({ avatar: file });
-    setErrors({ ...errors, avatar: valid ? undefined : "Choose a JPEG, PNG or WebP image up to 2 MB." });
+    else setErrors(current => ({ ...current, avatar: avatarHint }));
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!ready || saving || checking) return;
-    const form = event.currentTarget;
     const name = draft.name.trim();
     const email = draft.email.trim();
+    const emailInput = event.currentTarget.elements.namedItem("member-email") as HTMLInputElement;
     const invalid = {
+      avatar: errors.avatar,
       name: !name ? "Enter your name." : undefined,
-      email: !(form.elements.namedItem("member-email") as HTMLInputElement).validity.valid ||
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "Enter a valid email address." : undefined,
+      email: !email ? "Enter your email address." :
+        !emailInput.validity.valid || !isValidEmail(email) ? "Enter a valid email address." : undefined,
     };
     setErrors(invalid);
     setFailed(false);
     setMessage("");
+    if (invalid.avatar) {
+      avatarInput.current?.focus();
+      return;
+    }
     if (invalid.name || invalid.email) {
       requestAnimationFrame(() => document.getElementById(invalid.name ? "member-name" : "member-email")?.focus());
       return;
     }
+    restoreSaveFocus.current = true;
     setSaving(true);
     timer.current = window.setTimeout(() => {
       setSaving(false);
-      requestAnimationFrame(() => {
-        if (document.activeElement === document.body) save.current?.focus({ preventScroll: true });
-      });
       if (simulateError && !attempted.current) {
         attempted.current = true;
         setFailed(true);
@@ -99,15 +114,15 @@ export function Settings({ simulateError }: { simulateError: boolean }) {
       <nav aria-label="Settings sections">
         {Object.entries(sections).map(([id, title]) => <a key={id} href={"#" + id}>{title}</a>)}
       </nav>
-      <fieldset disabled={!ready || saving || checking} aria-label="Edit profile">
+      <fieldset disabled={!ready || saving} aria-label="Edit profile">
         <form method="dialog" noValidate id="member-form" onSubmit={submit} autoComplete="off" aria-busy={saving}>
           <section id="personal">
             <div className="flex flex-wrap justify-between items-start gap-2">
               <h2 className="public-display">Personal information</h2>
-              <label className="avatar-choice">
+              <label className="avatar-choice" title={avatarHint}>
                 Choose avatar
-                <input type="file" accept="image/jpeg,image/png,image/webp"
-                  aria-invalid={!!errors.avatar} aria-describedby={errors.avatar ? "avatar-error" : undefined}
+                <input ref={avatarInput} type="file" accept="image/jpeg,image/png,image/webp"
+                  aria-invalid={!!errors.avatar} aria-describedby="avatar-hint"
                   onChange={event => {
                     const file = event.currentTarget.files?.[0];
                     event.currentTarget.value = "";
@@ -116,12 +131,22 @@ export function Settings({ simulateError }: { simulateError: boolean }) {
               </label>
             </div>
             {checking && <p role="status">Checking image…</p>}
-            {errors.avatar && <p id="avatar-error" role="alert">{errors.avatar}</p>}
+            {errors.avatar ? <>
+              <p id="avatar-hint" role="alert">{errors.avatar}</p>
+              <button type="button" className="text-link underline" onClick={() => {
+                setErrors(current => ({ ...current, avatar: undefined }));
+                avatarInput.current?.focus();
+              }}>Discard invalid selection</button>
+            </> :
+              <p id="avatar-hint" className="sr-only">JPEG, PNG or WebP. Maximum 2 MB and 256 × 256 px.</p>}
             {draft.avatar && <div className="mt-4 flex flex-wrap items-center gap-4">
               <Avatar profile={draft} />
               <Button variant="secondary" onClick={() => {
+                selection.current++;
+                setChecking(false);
                 update({ avatar: null });
-                setErrors({ ...errors, avatar: undefined });
+                setErrors(current => ({ ...current, avatar: undefined }));
+                avatarInput.current?.focus();
               }}>Remove avatar</Button>
             </div>}
             <div className="settings-personal">
@@ -131,7 +156,7 @@ export function Settings({ simulateError }: { simulateError: boolean }) {
                   aria-describedby={errors.name ? "name-error" : undefined}
                   onChange={event => {
                     update({ name: event.target.value });
-                    setErrors({ ...errors, name: undefined });
+                    setErrors(current => ({ ...current, name: undefined }));
                   }} />
                 {errors.name && <p id="name-error" role="alert">{errors.name}</p>}
               </div>
@@ -169,7 +194,7 @@ export function Settings({ simulateError }: { simulateError: boolean }) {
                 value={draft.email} aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-error" : undefined}
                 onChange={event => {
                   update({ email: event.target.value });
-                  setErrors({ ...errors, email: undefined });
+                  setErrors(current => ({ ...current, email: undefined }));
                 }} />
               {errors.email && <p id="email-error" role="alert">{errors.email}</p>}
             </div>
@@ -196,8 +221,10 @@ export function Settings({ simulateError }: { simulateError: boolean }) {
           <PrivacyActions logout={logout} />
         </section>
         <div className="settings-save">
-          <Button ref={save} form="member-form" type="submit" loading={saving}>{saving ? "Saving…" : "Save changes"}</Button>
+          <Button ref={save} form="member-form" type="submit" disabled={checking} loading={saving}>{saving ? "Saving…" : "Save changes"}</Button>
           <Button variant="ghost" onClick={() => {
+            selection.current++;
+            setChecking(false);
             setDraft(profile);
             setErrors({});
             setFailed(false);

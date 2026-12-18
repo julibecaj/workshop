@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef } from "react";
+import { useMobileDialog } from "@/components/ui/use-mobile-dialog";
 import { ThemeSwitcher } from "@/components/ui/theme-switcher";
 import { useAdmin } from "./preview";
 
@@ -40,7 +40,8 @@ function Sidebar({ close }: { close?: () => void }) {
 }
 
 export function AdminNavigation() {
-  const menu = useRef<HTMLDialogElement>(null);
+  const menu = useMobileDialog();
+  const path = usePathname();
   return (
     <>
       <aside className="admin-rail"><Sidebar /></aside>
@@ -49,7 +50,7 @@ export function AdminNavigation() {
         <button aria-haspopup="dialog" aria-controls="admin-menu" onClick={() => menu.current?.showModal()}>Menu</button>
       </header>
       <p className="admin-warning">Development preview · No access controls · Use sample data only</p>
-      <dialog className="admin-menu" id="admin-menu" ref={menu} aria-label="Admin menu">
+      <dialog key={path} className="admin-menu" id="admin-menu" ref={menu} aria-label="Admin menu">
         <div className="admin-rail"><Sidebar close={() => menu.current?.close()} /></div>
       </dialog>
     </>

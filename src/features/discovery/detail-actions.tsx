@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { openDialog } from "@/components/ui/dialog";
 import { Input, Label, Textarea } from "@/components/ui/field";
 
 const reasons = [
@@ -34,10 +35,10 @@ export function DetailActions({ title }: { title: string }) {
           type="button"
           aria-haspopup="dialog"
           className="min-h-11 text-muted-foreground hover:underline"
-          onClick={() => {
+          onClick={event => {
             setStatus("");
             setManualUrl("");
-            dialog.current?.showModal();
+            openDialog(event.currentTarget, dialog.current);
           }}
         >
           Report an issue

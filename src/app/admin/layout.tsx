@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Admin preview", robots: { index: fal
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <AdminPreview>
-      <a href="#main-content" className="admin-skip">Skip to content</a>
+      <a href="#main-content" tabIndex={0} className="admin-skip">Skip to content</a>
       <AdminNavigation />
       <main id="main-content" tabIndex={-1}>{children}</main>
     </AdminPreview>
