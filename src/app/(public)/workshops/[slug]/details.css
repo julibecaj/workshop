@@ -279,6 +279,18 @@
   }
 }
 
+/* System sans is wider than Thunder. Keep whole words inside the poster,
+   including the 64% text column beside the artwork on larger screens. */
+body:not([data-thunder]) .detail-poster .public-display {
+  font-size: min(14cqi, 4rem);
+  &[data-long] { font-size: min(11cqi, 4rem); }
+
+  @media (width >= 40rem) {
+    font-size: 9cqi;
+    &[data-long] { font-size: 7cqi; }
+  }
+}
+
 @media (width >= 56rem) {
   .detail-page {
     padding-block-start: 2rem;
